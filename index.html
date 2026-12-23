@@ -5,157 +5,111 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard TV</title>
 <style>
-  /* 1rem = 10px em 1920x1080 e 20px em 3840x2160: tudo escala com a TV */
-  html { font-size: min(calc(100vw / 192), calc(100vh / 108)); }
+/* CSS básico para navegadores antigos de TV: sem grid, flex, variáveis, calc ou min.
+   Posições em % da tela; textos em vh (1vh = 1% da altura). */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+body { position: relative; color: #f4f5f6; font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 2.2vh; line-height: 1.3; }
 
-  :root {
-    --fundo: #000;
-    --painel: #0f1113;
-    --linha: #25292d;
-    --texto: #f4f5f6;
-    --suave: #a3abb3;
-    --destaque: #35c2b0;
-    --barra: #2b6f68;
-    --alerta: #f5b041;
-    --critico: #ff6b5e;
-  }
+h1 { position: absolute; left: 2.6%; top: 3.4%; font-size: 4.1vh; font-weight: bold; }
+.data { position: absolute; right: 2.6%; top: 4.6%; font-size: 2.4vh; color: #a3abb3; }
+h2 { position: absolute; left: 2.8vh; top: 2vh; font-size: 2.4vh; font-weight: bold; }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+.painel { position: absolute; background: #0f1113; border-radius: 1.1vh; overflow: hidden; }
+.kpi { top: 11.5%; height: 17.6%; width: 22.76%; padding: 1.5vh 2.8vh; }
+.k1 { left: 2.6%; }
+.k2 { left: 26.61%; }
+.k3 { left: 50.63%; }
+.k4 { left: 74.64%; }
+.horas { left: 2.6%; top: 31.3%; width: 58.9%; height: 33.1%; }
+.categorias { left: 62.75%; top: 31.3%; width: 34.65%; height: 33.1%; }
+.equipes { left: 2.6%; top: 66.7%; width: 46.77%; height: 29.6%; }
+.chamados { left: 50.63%; top: 66.7%; width: 46.77%; height: 29.6%; }
 
-  body {
-    height: 100vh;
-    overflow: hidden;
-    display: grid;
-    place-items: center;
-    background: var(--fundo);
-    color: var(--texto);
-    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    font-variant-numeric: tabular-nums;
-  }
+.rotulo { color: #a3abb3; }
+.valor { font-size: 6.6vh; line-height: 8vh; font-weight: bold; }
+.nota { font-size: 2vh; color: #a3abb3; }
 
-  /* Margem externa evita corte de borda (overscan) */
-  .tela {
-    width: 192rem;
-    height: 108rem;
-    padding: 4rem 5rem;
-    display: grid;
-    grid-template-rows: 6rem 19rem 1fr 32rem;
-    gap: 2.4rem;
-  }
+.barras { position: absolute; left: 2vh; right: 2vh; top: 7vh; bottom: 1.8vh; }
+.coluna { position: relative; float: left; width: 10%; height: 100%; text-align: center; }
+.area { position: absolute; left: 0; right: 0; top: 0; bottom: 3.4vh; border-bottom: 2px solid #25292d; }
+.barra { position: absolute; left: 10%; right: 10%; bottom: 0; background: #2b6f68; border-radius: .4vh .4vh 0 0; }
+.pico { background: #35c2b0; }
+.barra b { position: absolute; left: 0; right: 0; bottom: 100%; }
+.coluna span { position: absolute; left: 0; right: 0; bottom: 0; font-size: 2vh; color: #a3abb3; }
 
-  header { display: flex; justify-content: space-between; align-items: center; }
-  h1 { font-size: 4.4rem; font-weight: 600; }
-  header p { font-size: 2.6rem; color: var(--suave); }
+.lista { position: absolute; left: 2.8vh; right: 2.8vh; top: 6.4vh; bottom: 1.6vh; }
+.item { height: 20%; }
+.item b { float: right; }
+.faixa { height: .9vh; margin-top: .4vh; background: #35c2b0; border-radius: .4vh; }
 
-  h2 { font-size: 2.6rem; font-weight: 600; margin-bottom: 1.6rem; }
-  .painel { background: var(--painel); border-radius: 1.2rem; padding: 2.4rem 3rem; min-width: 0; min-height: 0; }
-
-  /* Indicadores */
-  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.4rem; }
-  .kpi { display: flex; flex-direction: column; justify-content: space-between; padding: 1.8rem 3rem; }
-  .kpi span { font-size: 2.4rem; color: var(--suave); }
-  .kpi strong { font-size: 7.2rem; line-height: 1; font-weight: 600; }
-  .kpi small { font-size: 2.2rem; color: var(--suave); }
-
-  .linha { display: grid; grid-template-columns: 1.7fr 1fr; gap: 2.4rem; min-height: 0; }
-  .linha.igual { grid-template-columns: 1fr 1fr; }
-
-  /* Barras por hora: altura = --v / 50 */
-  .grafico { display: flex; flex-direction: column; }
-  .barras { flex: 1; display: grid; grid-template-columns: repeat(10, 1fr); gap: 2rem; min-height: 0; }
-  .barras div { display: grid; grid-template-rows: 1fr 3.4rem; text-align: center; min-height: 0; }
-  .barras i { align-self: end; height: calc(var(--v) / 50 * 84%); background: var(--barra); border-radius: .5rem .5rem 0 0; position: relative; font-style: normal; }
-  .barras b { position: absolute; left: 0; right: 0; bottom: 100%; font-size: 2.4rem; font-weight: 600; }
-  .barras span { font-size: 2.2rem; color: var(--suave); border-top: .2rem solid var(--linha); padding-top: .4rem; margin: 0 -1rem; }
-  .barras .pico i { background: var(--destaque); }
-
-  /* Categorias: largura = --v / 104 */
-  .categorias { display: flex; flex-direction: column; }
-  .categorias ul { list-style: none; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-  .categorias li { display: grid; grid-template-columns: 1fr auto; font-size: 2.4rem; row-gap: .5rem; }
-  .categorias b { font-weight: 600; }
-  .categorias i { grid-column: 1 / -1; height: 1rem; border-radius: .5rem; width: calc(var(--v) / 104 * 100%); background: var(--destaque); }
-
-  /* Tabelas */
-  table { width: 100%; border-collapse: collapse; font-size: 2.4rem; }
-  th { font-size: 2.1rem; font-weight: 400; color: var(--suave); text-align: left; padding-bottom: .7rem; }
-  td { border-top: .1rem solid var(--linha); padding: .75rem 0; line-height: 1.3; white-space: nowrap; }
-  .num { text-align: right; }
-
-  .status::before { content: ""; display: inline-block; width: 1.4rem; height: 1.4rem; border-radius: 50%; margin-right: 1rem; background: var(--cor); }
-  .ok { --cor: var(--destaque); }
-  .andamento { --cor: var(--alerta); }
-  .critico { --cor: var(--critico); }
+.tabela { position: absolute; left: 2.8vh; right: 2.8vh; top: 6.2vh; }
+table { width: 100%; border-collapse: collapse; }
+th { font-size: 1.9vh; font-weight: normal; color: #a3abb3; text-align: left; padding-bottom: .6vh; }
+td { font-size: 2.2vh; border-top: 1px solid #25292d; padding: .7vh 0; white-space: nowrap; }
+th.num, td.num { text-align: right; }
+.ponto { display: inline-block; width: 1.3vh; height: 1.3vh; border-radius: 50%; margin-right: 1vh; }
+.ok { background: #35c2b0; }
+.andamento { background: #f5b041; }
+.critico { background: #ff6b5e; }
 </style>
 </head>
 <body>
-<main class="tela">
+<h1>Central de Atendimento</h1>
+<p class="data">Quarta, 23/12/2026 · 18:00 · Dados fictícios</p>
 
-  <header>
-    <h1>Central de Atendimento</h1>
-    <p>Quarta, 23/12/2026 · 18:00 · Dados fictícios</p>
-  </header>
+<div class="painel kpi k1"><p class="rotulo">Chamados hoje</p><p class="valor">342</p><p class="nota">27 a mais que ontem</p></div>
+<div class="painel kpi k2"><p class="rotulo">Resolvidos</p><p class="valor">318</p><p class="nota">93% do total</p></div>
+<div class="painel kpi k3"><p class="rotulo">Em aberto</p><p class="valor">24</p><p class="nota">3 críticos</p></div>
+<div class="painel kpi k4"><p class="rotulo">Dentro do SLA</p><p class="valor">94%</p><p class="nota">Meta: 90%</p></div>
 
-  <section class="kpis">
-    <div class="painel kpi"><span>Chamados hoje</span><strong>342</strong><small>27 a mais que ontem</small></div>
-    <div class="painel kpi"><span>Resolvidos</span><strong>318</strong><small>93% do total</small></div>
-    <div class="painel kpi"><span>Em aberto</span><strong>24</strong><small>3 críticos</small></div>
-    <div class="painel kpi"><span>Dentro do SLA</span><strong>94%</strong><small>Meta: 90%</small></div>
-  </section>
+<div class="painel horas">
+  <h2>Chamados por hora</h2>
+  <div class="barras">
+    <div class="coluna"><div class="area"><div class="barra" style="height:30%"><b>18</b></div></div><span>08h</span></div>
+    <div class="coluna"><div class="area"><div class="barra" style="height:52%"><b>31</b></div></div><span>09h</span></div>
+    <div class="coluna"><div class="area"><div class="barra" style="height:71%"><b>42</b></div></div><span>10h</span></div>
+    <div class="coluna"><div class="area"><div class="barra" style="height:79%"><b>47</b></div></div><span>11h</span></div>
+    <div class="coluna"><div class="area"><div class="barra" style="height:49%"><b>29</b></div></div><span>12h</span></div>
+    <div class="coluna"><div class="area"><div class="barra" style="height:44%"><b>26</b></div></div><span>13h</span></div>
+    <div class="coluna"><div class="area"><div class="barra" style="height:74%"><b>44</b></div></div><span>14h</span></div>
+    <div class="coluna"><div class="area"><div class="barra pico" style="height:82%"><b>49</b></div></div><span>15h</span></div>
+    <div class="coluna"><div class="area"><div class="barra" style="height:64%"><b>38</b></div></div><span>16h</span></div>
+    <div class="coluna"><div class="area"><div class="barra" style="height:30%"><b>18</b></div></div><span>17h</span></div>
+  </div>
+</div>
 
-  <section class="linha">
-    <div class="painel grafico">
-      <h2>Chamados por hora</h2>
-      <div class="barras">
-        <div style="--v:18"><i><b>18</b></i><span>08h</span></div>
-        <div style="--v:31"><i><b>31</b></i><span>09h</span></div>
-        <div style="--v:42"><i><b>42</b></i><span>10h</span></div>
-        <div style="--v:47"><i><b>47</b></i><span>11h</span></div>
-        <div style="--v:29"><i><b>29</b></i><span>12h</span></div>
-        <div style="--v:26"><i><b>26</b></i><span>13h</span></div>
-        <div style="--v:44"><i><b>44</b></i><span>14h</span></div>
-        <div style="--v:49" class="pico"><i><b>49</b></i><span>15h</span></div>
-        <div style="--v:38"><i><b>38</b></i><span>16h</span></div>
-        <div style="--v:18"><i><b>18</b></i><span>17h</span></div>
-      </div>
-    </div>
+<div class="painel categorias">
+  <h2>Por categoria</h2>
+  <div class="lista">
+    <div class="item"><b>104</b>Acesso e senha<div class="faixa" style="width:100.0%"></div></div>
+    <div class="item"><b>88</b>Sistemas<div class="faixa" style="width:84.6%"></div></div>
+    <div class="item"><b>57</b>Impressoras<div class="faixa" style="width:54.8%"></div></div>
+    <div class="item"><b>49</b>Rede<div class="faixa" style="width:47.1%"></div></div>
+    <div class="item"><b>44</b>E-mail<div class="faixa" style="width:42.3%"></div></div>
+  </div>
+</div>
 
-    <div class="painel categorias">
-      <h2>Por categoria</h2>
-      <ul>
-        <li style="--v:104">Acesso e senha <b>104</b><i></i></li>
-        <li style="--v:88">Sistemas <b>88</b><i></i></li>
-        <li style="--v:57">Impressoras <b>57</b><i></i></li>
-        <li style="--v:49">Rede <b>49</b><i></i></li>
-        <li style="--v:44">E-mail <b>44</b><i></i></li>
-      </ul>
-    </div>
-  </section>
+<div class="painel equipes">
+  <h2>Equipes</h2>
+  <div class="tabela"><table>
+    <tr><th>Equipe</th><th class="num">Recebidos</th><th class="num">Resolvidos</th><th class="num">Em aberto</th><th class="num">SLA</th></tr>
+    <tr><td>Norte</td><td class="num">96</td><td class="num">91</td><td class="num">5</td><td class="num">96%</td></tr>
+    <tr><td>Sul</td><td class="num">88</td><td class="num">82</td><td class="num">6</td><td class="num">94%</td></tr>
+    <tr><td>Leste</td><td class="num">82</td><td class="num">77</td><td class="num">5</td><td class="num">95%</td></tr>
+    <tr><td>Oeste</td><td class="num">76</td><td class="num">68</td><td class="num">8</td><td class="num">91%</td></tr>
+  </table></div>
+</div>
 
-  <section class="linha igual">
-    <div class="painel">
-      <h2>Equipes</h2>
-      <table>
-        <tr><th>Equipe</th><th class="num">Recebidos</th><th class="num">Resolvidos</th><th class="num">Em aberto</th><th class="num">SLA</th></tr>
-        <tr><td>Norte</td><td class="num">96</td><td class="num">91</td><td class="num">5</td><td class="num">96%</td></tr>
-        <tr><td>Sul</td><td class="num">88</td><td class="num">82</td><td class="num">6</td><td class="num">94%</td></tr>
-        <tr><td>Leste</td><td class="num">82</td><td class="num">77</td><td class="num">5</td><td class="num">95%</td></tr>
-        <tr><td>Oeste</td><td class="num">76</td><td class="num">68</td><td class="num">8</td><td class="num">91%</td></tr>
-      </table>
-    </div>
-
-    <div class="painel">
-      <h2>Últimos chamados</h2>
-      <table>
-        <tr><th>Nº</th><th>Assunto</th><th>Equipe</th><th>Status</th></tr>
-        <tr><td>4342</td><td>Servidor sem resposta</td><td>Oeste</td><td class="status critico">Crítico</td></tr>
-        <tr><td>4341</td><td>Redefinir senha</td><td>Norte</td><td class="status ok">Resolvido</td></tr>
-        <tr><td>4340</td><td>Impressora offline</td><td>Sul</td><td class="status andamento">Em andamento</td></tr>
-        <tr><td>4339</td><td>Liberar acesso à VPN</td><td>Leste</td><td class="status ok">Resolvido</td></tr>
-      </table>
-    </div>
-  </section>
-
-</main>
+<div class="painel chamados">
+  <h2>Últimos chamados</h2>
+  <div class="tabela"><table>
+    <tr><th>Nº</th><th>Assunto</th><th>Equipe</th><th>Status</th></tr>
+    <tr><td>4342</td><td>Servidor sem resposta</td><td>Oeste</td><td><span class="ponto critico"></span>Crítico</td></tr>
+    <tr><td>4341</td><td>Redefinir senha</td><td>Norte</td><td><span class="ponto ok"></span>Resolvido</td></tr>
+    <tr><td>4340</td><td>Impressora offline</td><td>Sul</td><td><span class="ponto andamento"></span>Em andamento</td></tr>
+    <tr><td>4339</td><td>Liberar acesso à VPN</td><td>Leste</td><td><span class="ponto ok"></span>Resolvido</td></tr>
+  </table></div>
+</div>
 </body>
 </html>
