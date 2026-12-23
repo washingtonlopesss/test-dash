@@ -52,13 +52,23 @@ th.num, td.num { text-align: right; }
 .ok { background: #35c2b0; }
 .andamento { background: #f5b041; }
 .critico { background: #ff6b5e; }
+
+/* Movimento */
+#hora { display: inline-block; width: 11vh; text-align: center; }
+.vivo { display: inline-block; width: 1.5vh; height: 1.5vh; margin-right: 1vh; border-radius: 50%; background: #35c2b0; -webkit-animation: pulsar 1.6s infinite; animation: pulsar 1.6s infinite; }
+@-webkit-keyframes pulsar { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
+@keyframes pulsar { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
+.barra { -webkit-transition: height .8s; transition: height .8s; }
+.faixa { -webkit-transition: width .8s; transition: width .8s; }
+.valor, .barra b, .item b, td { -webkit-transition: color .8s; transition: color .8s; }
+.valor.mudou, .barra b.mudou, .item b.mudou, td.mudou { color: #35c2b0; }
 </style>
 </head>
 <body>
 <h1>Central de Atendimento</h1>
-<p class="data">Quarta, 23/12/2026 · 18:00 · Dados fictícios</p>
+<p class="data"><span class="vivo"></span>Ao vivo · <span id="data">23/12/2026</span> · <span id="hora">18:00:00</span> · Dados fictícios</p>
 
-<div class="painel kpi k1"><p class="rotulo">Chamados hoje</p><p class="valor">342</p><p class="nota">27 a mais que ontem</p></div>
+<div class="painel kpi k1"><p class="rotulo">Chamados</p><p class="valor">342</p><p class="nota">Nas últimas 10 horas</p></div>
 <div class="painel kpi k2"><p class="rotulo">Resolvidos</p><p class="valor">318</p><p class="nota">93% do total</p></div>
 <div class="painel kpi k3"><p class="rotulo">Em aberto</p><p class="valor">24</p><p class="nota">3 críticos</p></div>
 <div class="painel kpi k4"><p class="rotulo">Dentro do SLA</p><p class="valor">94%</p><p class="nota">Meta: 90%</p></div>
@@ -111,5 +121,118 @@ th.num, td.num { text-align: right; }
     <tr><td>4339</td><td>Liberar acesso à VPN</td><td>Leste</td><td><span class="ponto ok"></span>Resolvido</td></tr>
   </table></div>
 </div>
+<script>
+/* SIMULAÇÃO: dados fictícios. JavaScript ES5, para navegadores antigos de TV.
+   Para dados reais, troque a função passo() por uma consulta à sua API. */
+(function () {
+  var INTERVALO = 5000; // tempo entre mudanças, em milissegundos
+  var HORAS = [18, 31, 42, 47, 29, 26, 44, 49, 38, 18];
+  var CATEGORIAS = [104, 88, 57, 49, 44];
+  var EQUIPES = [['Norte', 96, 91], ['Sul', 88, 82], ['Leste', 82, 77], ['Oeste', 76, 68]];
+  var CHAMADOS = [
+    [4342, 'Servidor sem resposta', 3, 'critico'],
+    [4341, 'Redefinir senha', 0, 'ok'],
+    [4340, 'Impressora offline', 1, 'andamento'],
+    [4339, 'Liberar acesso à VPN', 2, 'ok']
+  ];
+  var ASSUNTOS = [ // assunto, índice da categoria
+    ['Redefinir senha', 0], ['Erro ao abrir sistema', 1], ['Impressora sem papel', 2],
+    ['Wi-Fi instável', 3], ['E-mail não envia', 4], ['Usuário bloqueado', 0], ['Sistema lento', 1]
+  ];
+  var NOMES = { ok: 'Resolvido', andamento: 'Em andamento', critico: 'Crítico' };
+
+  var horas, categorias, equipes, chamados, novo, horaAtual;
+
+  function todos(seletor) { return document.querySelectorAll(seletor); }
+  function dois(n) { return (n < 10 ? '0' : '') + n; }
+  function sorteio(n) { return Math.floor(Math.random() * n); }
+  function copia(x) { return JSON.parse(JSON.stringify(x)); }
+  function maior(lista) { return Math.max.apply(null, lista); }
+
+  function escreve(el, texto, semDestaque) {
+    texto = String(texto);
+    if (el.textContent === texto) { return; }
+    el.textContent = texto;
+    if (semDestaque) { return; }
+    el.classList.add('mudou');
+    setTimeout(function () { el.classList.remove('mudou'); }, 1500);
+  }
+
+  function reinicia() {
+    horas = copia(HORAS); categorias = copia(CATEGORIAS);
+    equipes = copia(EQUIPES); chamados = copia(CHAMADOS);
+    novo = true; horaAtual = new Date().getHours();
+  }
+
+  function desenha(quieto) {
+    var i, j, c, celulas, recebidos = 0, resolvidos = 0;
+    var linhas = todos('.equipes tr');
+    for (i = 0; i < equipes.length; i++) {
+      c = equipes[i]; recebidos += c[1]; resolvidos += c[2];
+      celulas = linhas[i + 1].children;
+      escreve(celulas[1], c[1], quieto); escreve(celulas[2], c[2], quieto);
+      escreve(celulas[3], c[1] - c[2], quieto);
+    }
+    var valores = todos('.valor');
+    escreve(valores[0], recebidos, quieto); escreve(valores[1], resolvidos, quieto);
+    escreve(valores[2], recebidos - resolvidos, quieto);
+    escreve(todos('.nota')[1], Math.round(resolvidos / recebidos * 100) + '% do total', true);
+
+    var colunas = todos('.coluna'), pico = maior(horas), barra;
+    for (i = 0; i < horas.length; i++) {
+      barra = colunas[i].querySelector('.barra');
+      barra.style.height = (horas[i] / pico * 82) + '%';
+      barra.className = 'barra' + (horas[i] === pico ? ' pico' : '');
+      escreve(barra.querySelector('b'), horas[i], quieto);
+      escreve(colunas[i].querySelector('span'), dois((horaAtual + 15 + i) % 24) + 'h', true);
+    }
+
+    var itens = todos('.item'), topo = maior(categorias);
+    for (i = 0; i < categorias.length; i++) {
+      itens[i].querySelector('.faixa').style.width = (categorias[i] / topo * 100) + '%';
+      escreve(itens[i].querySelector('b'), categorias[i], quieto);
+    }
+
+    linhas = todos('.chamados tr');
+    for (i = 0; i < 4; i++) {
+      c = chamados[i]; celulas = linhas[i + 1].children;
+      var textos = [c[0], c[1], equipes[c[2]][0]];
+      for (j = 0; j < 3; j++) { escreve(celulas[j], textos[j], quieto || i > 0); }
+      celulas[3].innerHTML = '<span class="ponto ' + c[3] + '"></span>' + NOMES[c[3]];
+    }
+  }
+
+  function passo() {
+    var i, a, e;
+    if (new Date().getHours() !== horaAtual || horas[9] >= 48) { // recomeça o ciclo
+      reinicia(); desenha(true); return;
+    }
+    if (novo) {
+      a = ASSUNTOS[sorteio(ASSUNTOS.length)]; e = sorteio(equipes.length);
+      chamados.unshift([chamados[0][0] + 1, a[0], e, 'andamento']);
+      chamados.length = 4;
+      horas[9]++; categorias[a[1]]++; equipes[e][1]++;
+    } else {
+      for (i = 3; i >= 0; i--) {
+        if (chamados[i][3] === 'andamento') {
+          chamados[i][3] = 'ok'; equipes[chamados[i][2]][2]++; break;
+        }
+      }
+    }
+    novo = !novo;
+    desenha(false);
+  }
+
+  function relogio() {
+    var d = new Date();
+    document.getElementById('data').textContent = dois(d.getDate()) + '/' + dois(d.getMonth() + 1) + '/' + d.getFullYear();
+    document.getElementById('hora').textContent = dois(d.getHours()) + ':' + dois(d.getMinutes()) + ':' + dois(d.getSeconds());
+  }
+
+  reinicia(); desenha(true); relogio();
+  setInterval(relogio, 1000);
+  setInterval(passo, INTERVALO);
+})();
+</script>
 </body>
 </html>
