@@ -1,310 +1,649 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel do Atendimento Consultivo</title>
-<link rel="stylesheet" href="./vendor/google-fonts/fonts.css">
-<script src="./vendor/open-from-disk.js" data-key="9804fcdd-416c-40de-b714-92a6229e1ba7" data-page="Main.dc.html" onerror="if(location.protocol==='file:')document.addEventListener('DOMContentLoaded',function(){document.body.textContent='This page needs the files beside it. Extract the whole .zip file first, then open the page from the extracted folder.'})"></script>
-<script src="./vendor/react.js"></script>
-<script src="./vendor/react-dom.js"></script>
-<script src="./support.js"></script>
+<style>
+/* Feito para navegadores antigos de TV: sem grid, flex, gap, variáveis ou calc.
+   Tudo tem posição fixa num palco de 1920x1080, que o script ajusta ao tamanho da tela. */
+@font-face { font-family: 'Painel Sans'; font-weight: 400; src: url(assets/fonts/instrument-sans-400.woff) format('woff'); }
+@font-face { font-family: 'Painel Sans'; font-weight: 600; src: url(assets/fonts/instrument-sans-600.woff) format('woff'); }
+@font-face { font-family: 'Painel Sans'; font-weight: 700; src: url(assets/fonts/instrument-sans-700.woff) format('woff'); }
+
+* { -webkit-box-sizing: border-box; box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #21131D; }
+body { position: relative; color: #FFFFFF; font-family: 'Painel Sans', 'Segoe UI', Arial, sans-serif; font-size: 16px; line-height: 1.25; }
+b { font-weight: 700; color: #FFFFFF; }
+#palco { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: #21131D; -webkit-transform-origin: 0 0; transform-origin: 0 0; }
+#palco div, #palco h1, #palco h2, #palco svg, #palco img { position: absolute; }
+#palco span { white-space: nowrap; }
+h1 { left: 268px; top: 40px; font-size: 34px; line-height: 38px; font-weight: 700; white-space: nowrap; }
+h2 { left: 28px; top: 24px; font-size: 22px; line-height: 28px; font-weight: 700; white-space: nowrap; }
+.fraco { color: #C2AEBA; }
+.cartao { background: #2E1B29; border-radius: 16px; }
+.linha { height: 1px; background: #433040; }
+.ponto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 9px; }
+
+/* Elementos clicáveis */
+.nav { cursor: pointer; outline: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: rgba(0,0,0,0); }
+.teclado .nav:focus { box-shadow: 0 0 0 4px #E2BD74; }
+.teclado tr.nav:focus td, .teclado tr.nav:focus th { background: #6A4C2E; }
+
+/* Cabeçalho */
+#relogio { right: 48px; top: 36px; width: 300px; height: 52px; }
+#relogio div { top: 0; line-height: 52px; }
+#hora { right: 58px; font-size: 52px; font-weight: 700; white-space: nowrap; }
+#segundos { left: 243px; width: 57px; font-size: 30px; font-weight: 600; color: #C2AEBA; padding-top: 6px; white-space: nowrap; }
+#data { right: 48px; top: 90px; font-size: 16px; line-height: 20px; white-space: nowrap; }
+#aviso { left: 800px; top: 44px; width: 680px; height: 56px; border-radius: 28px; background: #2E1B29; border: 1px solid #56404F; padding: 0 28px; font-size: 18px; line-height: 54px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; -webkit-transition: opacity .4s; transition: opacity .4s; }
+
+/* Indicadores */
+.kpi { top: 128px; height: 196px; width: 301px; border: 2px solid #2E1B29; }
+.kpi .rotulo { left: 24px; top: 20px; font-size: 18px; line-height: 24px; font-weight: 600; color: #E4D6DE; white-space: nowrap; }
+.kpi .numero { left: 22px; top: 58px; font-size: 76px; line-height: 76px; font-weight: 700; letter-spacing: -3px; }
+.kpi .canais { left: 24px; bottom: 18px; line-height: 20px; color: #C2AEBA; white-space: nowrap; }
+.urgente { background: #3A2825; border-color: #8A694A; }
+.urgente .rotulo { font-size: 20px; color: #F6E6C6; }
+.urgente .numero { top: 74px; font-size: 104px; line-height: 100px; color: #F2BE5C; }
+.ligado { border-color: #E2BD74 !important; }
+.canais, .media { word-spacing: 1px; }
+.media { left: 24px; font-size: 15px; line-height: 20px; color: #C2AEBA; white-space: nowrap; }
+.tempo { left: 24px; font-size: 40px; line-height: 44px; font-weight: 700; white-space: nowrap; }
+.tempo span { font-size: 15px; font-weight: 400; color: #C2AEBA; margin-left: 10px; }
+
+/* Tabela de canais */
+table { position: absolute; left: 20px; top: 66px; width: 896px; table-layout: fixed; border-collapse: collapse; }
+th, td { text-align: right; padding: 0 12px; height: 50px; font-size: 20px; font-weight: 600; white-space: nowrap; border-top: 1px solid #433040; }
+thead th { height: 34px; padding-bottom: 8px; font-size: 14px; color: #C2AEBA; border-top: 0; }
+th:first-child { text-align: left; padding-left: 8px; }
+td:last-child, th:last-child { padding-right: 8px; }
+#palco table svg { position: static; vertical-align: -4px; margin-right: 10px; }
+#palco .amarelo { color: #F2BE5C; }
+tr.ligado th, tr.ligado td { background: #4A3530; }
+
+/* Assuntos */
+.ficha { height: 34px; padding: 0 14px; border-radius: 17px; background: #3B2936; border: 2px solid #3B2936; font-size: 15px; line-height: 30px; color: #E4D6DE; white-space: nowrap; }
+.assunto { width: 240px; height: 44px; padding: 2px 8px; border-radius: 8px; font-size: 16px; line-height: 20px; font-weight: 600; white-space: nowrap; border: 1px solid #2E1B29; }
+.assunto span { display: block; font-size: 14px; line-height: 18px; font-weight: 400; color: #C2AEBA; }
+#pizza path, #pizza text { cursor: pointer; }
+
+/* Lista */
+.redondo { top: 24px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #56404F; }
+.redondo svg { left: 10px; top: 10px; }
+.chamado { left: 14px; width: 836px; height: 72px; border-radius: 10px; }
+.chamado .linha { left: 14px; top: 0; width: 808px; }
+.nome { left: 14px; top: 9px; width: 650px; font-size: 20px; line-height: 26px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nome span { font-size: 14px; font-weight: 400; color: #C2AEBA; margin-left: 10px; }
+.detalhe { left: 14px; top: 38px; width: 650px; height: 28px; font-size: 15px; line-height: 26px; color: #E4D6DE; white-space: nowrap; overflow: hidden; }
+.etiqueta { display: inline-block; padding: 0 11px; border-radius: 13px; font-weight: 600; margin-right: 14px; }
+.etiqueta .ponto { width: 8px; height: 8px; margin-right: 7px; }
+.espera { right: 14px; top: 12px; font-size: 30px; line-height: 32px; font-weight: 700; white-space: nowrap; }
+.aberto { right: 14px; top: 46px; font-size: 13px; line-height: 16px; color: #C2AEBA; }
+
+/* Detalhes do chamado */
+#fundo { left: 0; top: 0; width: 1920px; height: 1080px; background: #150B12; background: rgba(15,7,13,.82); display: none; }
+#janela { left: 480px; top: 190px; width: 960px; height: 700px; border-radius: 20px; background: #2E1B29; border: 1px solid #6E5867; }
+#janela .campo { font-size: 15px; line-height: 20px; color: #C2AEBA; }
+#janela .campo b { display: block; font-size: 21px; line-height: 30px; font-weight: 600; white-space: nowrap; }
+.passo { left: 40px; width: 880px; font-size: 18px; line-height: 26px; white-space: nowrap; }
+.botao { top: 610px; height: 56px; border-radius: 12px; background: #4A3543; font-size: 19px; line-height: 56px; font-weight: 600; text-align: center; white-space: nowrap; }
+.botao.principal { background: #E2BD74; color: #21131D; }
+.teclado .botao:focus { box-shadow: 0 0 0 4px #2E1B29, 0 0 0 8px #FFFFFF; }
+</style>
 </head>
 <body>
-<x-dc>
-<helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
-<style>
-body{margin:0}
-a{color:#E2BD74}a:hover{color:#F2D9A4}
-.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip}
-.t tbody td,.t tbody th{border-top:1px solid rgba(255,235,245,.10)}
-</style>
-</helmet>
-<div style="width: 1920px; height: 1080px; box-sizing: border-box; padding: 40px 48px; display: flex; flex-direction: column; gap: 24px; background: #21131D; color: #FFFFFF; font-family: 'Instrument Sans', 'Segoe UI', Arial, sans-serif; font-variant-numeric: tabular-nums; overflow: hidden">
+<div id="palco">
 
   <!-- Cabeçalho -->
-  <header style="height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 32px">
-    <div style="display: flex; align-items: center; gap: 28px">
-      <img src="./assets/8c60ddc7eac8383b5a50135ad6248762.png" alt="Karpat Sociedade de Advogados" style="height: 58px; width: auto; display: block; filter: brightness(0) invert(1)">
-      <div style="width: 2px; height: 44px; background: rgba(255,235,245,.14)"></div>
-      <div style="display: flex; flex-direction: column; gap: 2px">
-        <h1 style="margin: 0; font-size: 34px; font-weight: 650; letter-spacing: -.01em; line-height: 1.1">Atendimento Consultivo</h1>
-        <p style="margin: 0; font-size: 16px; color: #C2AEBA">Chamados dos condomínios por WhatsApp e E-mail</p>
-      </div>
-    </div>
-    <div style="display: flex; align-items: center; gap: 28px">
-      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
-        <span style="font-size: 52px; font-weight: 650; letter-spacing: -.02em; line-height: 1">15:26<span style="font-size: 30px; font-weight: 600; color: #C2AEBA; margin-left: 2px">:42</span></span>
-        <span style="font-size: 16px; color: #C2AEBA">Segunda-feira, 14 de dezembro</span>
-      </div>
-    </div>
-  </header>
+  <img src="assets/logo-branco.png" width="202" height="58" style="left:36px;top:43px" alt="Karpat Sociedade de Advogados">
+  <div style="left:252px;top:50px;width:2px;height:44px;background:#433040"></div>
+  <h1 style="left:280px">Atendimento Consultivo</h1>
+  <div class="fraco" style="left:280px;top:82px;white-space:nowrap">Chamados dos condomínios por WhatsApp e E-mail</div>
+  <div id="aviso"></div>
+  <div id="relogio"><div id="hora">--:--</div><div id="segundos"></div></div>
+  <div id="data" class="fraco"></div>
 
   <!-- Indicadores -->
-  <section style="height: 196px; display: grid; grid-template-columns: 1.45fr 1fr 1fr 1fr 1.35fr; gap: 20px">
+  <div class="cartao kpi urgente nav" tabindex="0" role="button" data-filtro="status:N" style="left:48px;width:436px">
+    <div class="rotulo">Aguardando 1ª interação</div>
+    <div style="right:22px;top:20px;height:26px;padding:0 11px;border-radius:13px;background:#F2BE5C;color:#21131D;font-size:13px;line-height:26px;font-weight:700;white-space:nowrap">AGIR AGORA</div>
+    <div class="numero" id="n-N">14</div>
+    <div style="left:180px;top:108px;font-size:17px;line-height:22px;font-weight:600;color:#FF8E7A;white-space:nowrap" id="atrasados">4 há mais de 4 h</div>
+    <div style="left:180px;top:134px;font-size:17px;line-height:22px;color:#E4D6DE;white-space:nowrap" id="c-N">WhatsApp <b>11</b> · E-mail <b>3</b></div>
+  </div>
+  <div class="cartao kpi nav" tabindex="0" role="button" data-filtro="status:A" style="left:504px">
+    <div class="rotulo"><span class="ponto" style="background:#8EBCE0"></span>Em atendimento</div>
+    <div class="numero" id="n-A" style="color:#8EBCE0">37</div>
+    <div class="canais" id="c-A">WhatsApp <b>29</b> · E-mail <b>8</b></div>
+  </div>
+  <div class="cartao kpi nav" tabindex="0" role="button" data-filtro="status:R" style="left:825px">
+    <div class="rotulo"><span class="ponto" style="background:#DDA6CB"></span>Aguardando nossa resposta</div>
+    <div class="numero" id="n-R" style="color:#DDA6CB">21</div>
+    <div class="canais" id="c-R">WhatsApp <b>16</b> · E-mail <b>5</b></div>
+  </div>
+  <div class="cartao kpi nav" tabindex="0" role="button" data-filtro="status:C" style="left:1146px">
+    <div class="rotulo"><span class="ponto" style="background:#BDB2BA"></span>Aguardando o cliente</div>
+    <div class="numero" id="n-C" style="color:#BDB2BA">9</div>
+    <div class="canais" id="c-C">WhatsApp <b>7</b> · E-mail <b>2</b></div>
+  </div>
+  <div class="cartao" style="left:1467px;top:128px;width:405px;height:196px">
+    <div class="media" style="top:18px">1ª resposta média · 30 dias</div>
+    <div class="tempo" style="top:39px">1h 18<span>hoje <b id="hoje-resposta">42 min</b></span></div>
+    <div class="linha" style="left:24px;top:97px;width:357px"></div>
+    <div class="media" style="top:110px">Atendimento médio · 30 dias</div>
+    <div class="tempo" style="top:131px">1d 6h<span>encerrados hoje <b id="hoje-encerrados">5h 40</b></span></div>
+  </div>
 
-    <button style="all: unset; box-sizing: border-box; cursor: pointer; border-radius: 16px; padding: 22px 28px; background: rgba(242,190,92,.12); border: 1.5px solid rgba(242,190,92,.50); display: flex; flex-direction: column; justify-content: space-between">
-      <span style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
-        <span style="font-size: 20px; font-weight: 600; color: #F6E6C6">Aguardando 1ª interação</span>
-        <span style="font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #21131D; background: #F2BE5C; border-radius: 99px; padding: 4px 10px">Agir agora</span>
-      </span>
-      <span style="display: flex; align-items: flex-end; gap: 28px">
-        <span style="font-size: 104px; font-weight: 700; letter-spacing: -.04em; line-height: .9; color: #F2BE5C">14</span>
-        <span style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 2px; font-size: 17px; color: #E4D6DE">
-          <span style="color: #FF8E7A; font-weight: 650">4 há mais de 4 h</span>
-          <span>WhatsApp <b style="color: #FFFFFF">11</b> · E-mail <b style="color: #FFFFFF">3</b></span>
-        </span>
-      </span>
-    </button>
+  <!-- Canais -->
+  <div class="cartao" style="left:48px;top:348px;width:936px;height:226px">
+    <h2>Por canal de entrada</h2>
+    <div class="fraco" style="right:28px;top:29px;font-size:15px;white-space:nowrap">Médias calculadas com base nos últimos 30 dias</div>
+    <table>
+      <thead><tr>
+        <th scope="col" style="width:22%">Canal</th><th scope="col" style="width:15%">Chegaram hoje</th><th scope="col" style="width:13%">Em aberto</th>
+        <th scope="col" style="width:16%" class="amarelo">Sem 1ª interação</th><th scope="col" style="width:16%">1ª resposta média</th><th scope="col" style="width:18%">Atendimento médio</th>
+      </tr></thead>
+      <tbody>
+        <tr class="nav" tabindex="0" data-filtro="canal:W">
+          <th scope="row"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E4D6DE" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path></svg>WhatsApp</th>
+          <td id="hoje-W">17</td><td id="total-W">63</td><td id="sem-W" class="amarelo">11</td><td>1h 14</td><td>1d 5h</td>
+        </tr>
+        <tr class="nav" tabindex="0" data-filtro="canal:E">
+          <th scope="row"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E4D6DE" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>E-mail</th>
+          <td id="hoje-E">5</td><td id="total-E">18</td><td id="sem-E" class="amarelo">3</td><td>1h 29</td><td>1d 8h</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 
-    <button style="all: unset; box-sizing: border-box; cursor: pointer; border-radius: 16px; padding: 22px 26px; background: #2E1B29; display: flex; flex-direction: column; justify-content: space-between">
-      <span style="display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; color: #E4D6DE"><span style="width: 10px; height: 10px; border-radius: 50%; background: #8EBCE0"></span>Em atendimento</span>
-      <span style="font-size: 76px; font-weight: 700; letter-spacing: -.04em; line-height: 1; color: #8EBCE0">37</span>
-      <span style="font-size: 16px; color: #C2AEBA">WhatsApp <b style="color: #FFFFFF">29</b> · E-mail <b style="color: #FFFFFF">8</b></span>
-    </button>
-
-    <button style="all: unset; box-sizing: border-box; cursor: pointer; border-radius: 16px; padding: 22px 26px; background: #2E1B29; display: flex; flex-direction: column; justify-content: space-between">
-      <span style="display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; color: #E4D6DE"><span style="width: 10px; height: 10px; border-radius: 50%; background: #DDA6CB"></span>Aguardando nossa resposta</span>
-      <span style="font-size: 76px; font-weight: 700; letter-spacing: -.04em; line-height: 1; color: #DDA6CB">21</span>
-      <span style="font-size: 16px; color: #C2AEBA">WhatsApp <b style="color: #FFFFFF">16</b> · E-mail <b style="color: #FFFFFF">5</b></span>
-    </button>
-
-    <button style="all: unset; box-sizing: border-box; cursor: pointer; border-radius: 16px; padding: 22px 26px; background: #2E1B29; display: flex; flex-direction: column; justify-content: space-between">
-      <span style="display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; color: #E4D6DE"><span style="width: 10px; height: 10px; border-radius: 50%; background: #BDB2BA"></span>Aguardando o cliente</span>
-      <span style="font-size: 76px; font-weight: 700; letter-spacing: -.04em; line-height: 1; color: #BDB2BA">9</span>
-      <span style="font-size: 16px; color: #C2AEBA">WhatsApp <b style="color: #FFFFFF">7</b> · E-mail <b style="color: #FFFFFF">2</b></span>
-    </button>
-
-    <div style="border-radius: 16px; padding: 22px 26px; background: #2E1B29; display: flex; flex-direction: column; justify-content: space-between; gap: 8px">
-      <div style="display: flex; flex-direction: column; gap: 4px">
-        <span style="font-size: 15px; color: #C2AEBA">1ª resposta média · 30 dias</span>
-        <span style="display: flex; align-items: baseline; gap: 14px"><b style="font-size: 40px; font-weight: 700; letter-spacing: -.02em; line-height: 1">1h 18</b><span style="font-size: 15px; color: #C2AEBA">hoje <b style="color: #FFFFFF">42 min</b></span></span>
-      </div>
-      <div style="height: 1px; background: rgba(255,235,245,.10)"></div>
-      <div style="display: flex; flex-direction: column; gap: 4px">
-        <span style="font-size: 15px; color: #C2AEBA">Atendimento médio · 30 dias</span>
-        <span style="display: flex; align-items: baseline; gap: 14px"><b style="font-size: 40px; font-weight: 700; letter-spacing: -.02em; line-height: 1">1d 6h</b><span style="font-size: 15px; color: #C2AEBA">encerrados hoje <b style="color: #FFFFFF">5h 40</b></span></span>
-      </div>
+  <!-- Assuntos -->
+  <div class="cartao" style="left:48px;top:598px;width:936px;height:442px">
+    <h2>Do que tratam os chamados abertos</h2>
+    <div class="fraco" id="total" style="right:28px;top:29px;font-size:15px;white-space:nowrap">81 chamados abertos</div>
+    <div id="fichas" style="left:28px;top:66px;width:880px;height:34px">
+      <div class="ficha nav" tabindex="0" role="button" data-filtro="grupo:J" style="left:0"></div>
+      <div class="ficha nav" tabindex="0" role="button" data-filtro="grupo:D" style="left:200px"></div>
+      <div class="ficha nav" tabindex="0" role="button" data-filtro="grupo:O" style="left:440px"></div>
     </div>
-  </section>
+    <div id="pizza" style="left:28px;top:122px;width:880px;height:294px"></div>
+    <div id="assuntos" style="left:28px;top:122px;width:880px;height:294px"></div>
+  </div>
 
-  <!-- Corpo -->
-  <section style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 52fr) minmax(0, 48fr); gap: 24px">
+  <!-- Lista de chamados -->
+  <div class="cartao" style="left:1008px;top:348px;width:864px;height:692px">
+    <h2 id="titulo">Chamados mais antigos em aberto</h2>
+    <div class="fraco" style="left:28px;top:54px;font-size:15px;white-space:nowrap">Ordenados pelo tempo de espera</div>
+    <div class="fraco" id="faixa" style="right:196px;top:36px;font-size:15px;white-space:nowrap">1 a 7 de 81</div>
+    <div class="redondo nav" tabindex="0" role="button" aria-label="Página anterior" data-acao="anterior" style="right:132px"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#E4D6DE" stroke-width="2"><path d="M12 4l-6 6 6 6"></path></svg></div>
+    <div class="redondo nav" tabindex="0" role="button" aria-label="Pausar alternância" data-acao="pausa" id="pausa" style="right:80px"><svg width="20" height="20" viewBox="0 0 20 20" fill="#E4D6DE"><path id="icone-pausa" d="M5 4h3v12h-3zM12 4h3v12h-3z"></path></svg></div>
+    <div class="redondo nav" tabindex="0" role="button" aria-label="Próxima página" data-acao="proxima" style="right:28px"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#E4D6DE" stroke-width="2"><path d="M8 4l6 6-6 6"></path></svg></div>
 
-    <div style="display: flex; flex-direction: column; gap: 24px; min-height: 0">
-
-      <div style="border-radius: 16px; padding: 24px 28px; background: #2E1B29; display: flex; flex-direction: column; gap: 14px">
-        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px">
-          <h2 style="margin: 0; font-size: 22px; font-weight: 650">Por canal de entrada</h2>
-          <span style="font-size: 15px; color: #C2AEBA">Médias calculadas com base nos últimos 30 dias</span>
-        </div>
-        <table class="t">
-          <thead>
-            <tr>
-              <th scope="col" style="width: 27%; text-align: left; font-size: 14px; font-weight: 600; color: #C2AEBA; padding: 0 0 10px; vertical-align: bottom">Canal</th>
-              <th scope="col" style="width: 14%; text-align: right; font-size: 14px; font-weight: 600; color: #C2AEBA; padding: 0 12px 10px; vertical-align: bottom">Chegaram hoje</th>
-              <th scope="col" style="width: 13%; text-align: right; font-size: 14px; font-weight: 600; color: #C2AEBA; padding: 0 12px 10px; vertical-align: bottom">Em aberto</th>
-              <th scope="col" style="width: 16%; text-align: right; font-size: 14px; font-weight: 600; color: #F2BE5C; padding: 0 12px 10px; vertical-align: bottom">Sem 1ª interação</th>
-              <th scope="col" style="width: 15%; text-align: right; font-size: 14px; font-weight: 600; color: #C2AEBA; padding: 0 12px 10px; vertical-align: bottom">1ª resposta média</th>
-              <th scope="col" style="width: 15%; text-align: right; font-size: 14px; font-weight: 600; color: #C2AEBA; padding: 0 0 10px 12px; vertical-align: bottom">Atendimento médio</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row" style="text-align: left; padding: 13px 0; font-size: 20px; font-weight: 650"><span style="display: inline-flex; align-items: center; gap: 10px; white-space: nowrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E4D6DE" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path></svg>WhatsApp</span></th>
-              <td style="text-align: right; padding: 13px 12px; font-size: 20px; font-weight: 600">17</td>
-              <td style="text-align: right; padding: 13px 12px; font-size: 20px; font-weight: 600">63</td>
-              <td style="text-align: right; padding: 13px 12px; font-size: 20px; font-weight: 700; color: #F2BE5C">11</td>
-              <td style="text-align: right; padding: 13px 12px; font-size: 20px; font-weight: 600">1h 14</td>
-              <td style="text-align: right; padding: 13px 0 13px 12px; font-size: 20px; font-weight: 600">1d 5h</td>
-            </tr>
-            <tr>
-              <th scope="row" style="text-align: left; padding: 13px 0; font-size: 20px; font-weight: 650"><span style="display: inline-flex; align-items: center; gap: 10px; white-space: nowrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E4D6DE" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>E-mail</span></th>
-              <td style="text-align: right; padding: 13px 12px; font-size: 20px; font-weight: 600">5</td>
-              <td style="text-align: right; padding: 13px 12px; font-size: 20px; font-weight: 600">18</td>
-              <td style="text-align: right; padding: 13px 12px; font-size: 20px; font-weight: 700; color: #F2BE5C">3</td>
-              <td style="text-align: right; padding: 13px 12px; font-size: 20px; font-weight: 600">1h 29</td>
-              <td style="text-align: right; padding: 13px 0 13px 12px; font-size: 20px; font-weight: 600">1d 8h</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div style="flex: 1; min-height: 0; border-radius: 16px; padding: 24px 28px; background: #2E1B29; display: flex; flex-direction: column; gap: 20px">
-        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px">
-          <h2 style="margin: 0; font-size: 22px; font-weight: 650">Do que tratam os chamados abertos</h2>
-          <span style="font-size: 15px; color: #C2AEBA">81 chamados abertos</span>
-        </div>
-        <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px">
-          <div style="display: flex; flex-wrap: wrap; gap: 10px">
-            <span style="display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 99px; background: rgba(255,255,255,.06); font-size: 15px; color: #E4D6DE"><span style="width: 10px; height: 10px; border-radius: 50%; background: #DDA6CB"></span>Jurídico <b style="color: #FFFFFF">44</b><span style="color: #C2AEBA">54%</span></span>
-            <span style="display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 99px; background: rgba(255,255,255,.06); font-size: 15px; color: #E4D6DE"><span style="width: 10px; height: 10px; border-radius: 50%; background: #8EBCE0"></span>Administrativo <b style="color: #FFFFFF">20</b><span style="color: #C2AEBA">25%</span></span>
-            <span style="display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 99px; background: rgba(255,255,255,.06); font-size: 15px; color: #E4D6DE"><span style="width: 10px; height: 10px; border-radius: 50%; background: #6E5867"></span>Outros <b style="color: #FFFFFF">17</b><span style="color: #C2AEBA">21%</span></span>
-          </div>
-          <svg viewBox="0 0 880 294" width="100%" height="294" role="img" aria-label="Gráfico de pizza dos assuntos dos 81 chamados abertos: Análise de contrato 14, Parecer jurídico 12, Consulta de andamento 11, Orientação sobre assembleia 10, Envio de documento 9, Notificação extrajudicial 8, Outros assuntos 17" style="display: block; flex: none; font-family: inherit">
-            <path d="M440 147L440.0 29.0A118 118 0 0 1 544.4 92.0Z" fill="#DDA6CB" stroke="#2E1B29" stroke-width="3" stroke-linejoin="round"></path>
-            <text x="479.0" y="88.3" text-anchor="middle" font-size="18" font-weight="700" fill="#21131D">17%</text>
-            <path d="M440 147L544.4 92.0A118 118 0 0 1 546.5 197.9Z" fill="#F2BE5C" stroke="#2E1B29" stroke-width="3" stroke-linejoin="round"></path>
-            <text x="515.5" y="151.5" text-anchor="middle" font-size="18" font-weight="700" fill="#21131D">15%</text>
-            <path d="M440 147L546.5 197.9A118 118 0 0 1 471.6 260.7Z" fill="#8EBCE0" stroke="#2E1B29" stroke-width="3" stroke-linejoin="round"></path>
-            <text x="488.5" y="210.9" text-anchor="middle" font-size="18" font-weight="700" fill="#21131D">14%</text>
-            <path d="M440 147L471.6 260.7A118 118 0 0 1 383.0 250.3Z" fill="#B79BE8" stroke="#2E1B29" stroke-width="3" stroke-linejoin="round"></path>
-            <text x="431.2" y="228.0" text-anchor="middle" font-size="18" font-weight="700" fill="#21131D">12%</text>
-            <path d="M440 147L383.0 250.3A118 118 0 0 1 329.9 189.5Z" fill="#7FCDB4" stroke="#2E1B29" stroke-width="3" stroke-linejoin="round"></path>
-            <text x="383.1" y="202.7" text-anchor="middle" font-size="18" font-weight="700" fill="#21131D">11%</text>
-            <path d="M440 147L329.9 189.5A118 118 0 0 1 325.7 117.6Z" fill="#E4D6DE" stroke="#2E1B29" stroke-width="3" stroke-linejoin="round"></path>
-            <text x="364.6" y="157.4" text-anchor="middle" font-size="18" font-weight="700" fill="#21131D">10%</text>
-            <path d="M440 147L325.7 117.6A118 118 0 0 1 440.0 29.0Z" fill="#6E5867" stroke="#2E1B29" stroke-width="3" stroke-linejoin="round"></path>
-            <text x="393.7" y="93.3" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">21%</text>
-            <polyline points="503.0,42.5 513.4,25.4 628.0,25.4" fill="none" stroke="#DDA6CB" stroke-width="1.5"></polyline>
-            <circle cx="628.0" cy="25.4" r="3" fill="#DDA6CB"></circle>
-            <text x="638.0" y="22.4" text-anchor="start" font-size="16" font-weight="600" fill="#FFFFFF">Análise de contrato</text>
-            <text x="638.0" y="41.4" text-anchor="start" font-size="14" fill="#C2AEBA">14 chamados · Jurídico</text>
-            <polyline points="562.0,144.6 582.0,144.2 628.0,144.2" fill="none" stroke="#F2BE5C" stroke-width="1.5"></polyline>
-            <circle cx="628.0" cy="144.2" r="3" fill="#F2BE5C"></circle>
-            <text x="638.0" y="141.2" text-anchor="start" font-size="16" font-weight="600" fill="#FFFFFF">Parecer jurídico</text>
-            <text x="638.0" y="160.2" text-anchor="start" font-size="14" fill="#C2AEBA">12 chamados · Jurídico</text>
-            <polyline points="518.4,240.5 531.3,255.8 628.0,255.8" fill="none" stroke="#8EBCE0" stroke-width="1.5"></polyline>
-            <circle cx="628.0" cy="255.8" r="3" fill="#8EBCE0"></circle>
-            <text x="638.0" y="252.8" text-anchor="start" font-size="16" font-weight="600" fill="#FFFFFF">Consulta de andamento</text>
-            <text x="638.0" y="271.8" text-anchor="start" font-size="14" fill="#C2AEBA">11 chamados · Administrativo</text>
-            <polyline points="365.3,50.6 353.0,34.8 252.0,34.8" fill="none" stroke="#6E5867" stroke-width="1.5"></polyline>
-            <circle cx="252.0" cy="34.8" r="3" fill="#6E5867"></circle>
-            <text x="242.0" y="31.8" text-anchor="end" font-size="16" font-weight="600" fill="#FFFFFF">Outros assuntos</text>
-            <text x="242.0" y="50.8" text-anchor="end" font-size="14" fill="#C2AEBA">17 chamados · Diversos</text>
-            <polyline points="318.2,154.1 298.2,155.3 252.0,155.3" fill="none" stroke="#E4D6DE" stroke-width="1.5"></polyline>
-            <circle cx="252.0" cy="155.3" r="3" fill="#E4D6DE"></circle>
-            <text x="242.0" y="152.3" text-anchor="end" font-size="16" font-weight="600" fill="#FFFFFF">Notificação extrajudicial</text>
-            <text x="242.0" y="171.3" text-anchor="end" font-size="14" fill="#C2AEBA">8 chamados · Jurídico</text>
-            <polyline points="348.1,227.2 333.0,240.4 252.0,222.0" fill="none" stroke="#7FCDB4" stroke-width="1.5"></polyline>
-            <circle cx="252.0" cy="222.0" r="3" fill="#7FCDB4"></circle>
-            <text x="242.0" y="219.0" text-anchor="end" font-size="16" font-weight="600" fill="#FFFFFF">Envio de documento</text>
-            <text x="242.0" y="238.0" text-anchor="end" font-size="14" fill="#C2AEBA">9 chamados · Administrativo</text>
-            <polyline points="425.8,268.2 423.5,288.0 252.0,268.0" fill="none" stroke="#B79BE8" stroke-width="1.5"></polyline>
-            <circle cx="252.0" cy="268.0" r="3" fill="#B79BE8"></circle>
-            <text x="242.0" y="265.0" text-anchor="end" font-size="16" font-weight="600" fill="#FFFFFF">Orientação sobre assembleia</text>
-            <text x="242.0" y="284.0" text-anchor="end" font-size="14" fill="#C2AEBA">10 chamados · Jurídico</text>
-          </svg>
-        </div>
-      </div>
+    <div style="left:28px;top:93px;font-size:15px;font-weight:600;color:#E4D6DE;white-space:nowrap">Idade da fila</div>
+    <div class="ficha nav" tabindex="0" role="button" data-filtro="idade:0" id="idade0" style="right:348px;top:85px"></div>
+    <div class="ficha nav" tabindex="0" role="button" data-filtro="idade:1" id="idade1" style="right:196px;top:85px"></div>
+    <div class="ficha nav" tabindex="0" role="button" data-filtro="idade:2" id="idade2" style="right:28px;top:85px"></div>
+    <div style="left:28px;top:128px;width:808px;height:14px;border-radius:7px;overflow:hidden;background:#FF8E7A">
+      <div id="barra0" style="left:0;top:0;height:14px;background:#8EBCE0;border-right:3px solid #2E1B29"></div>
+      <div id="barra1" style="top:0;height:14px;background:#F2BE5C;border-right:3px solid #2E1B29"></div>
     </div>
+    <div style="left:28px;top:154px;width:808px;height:3px;background:#433040"><div id="progresso" style="left:0;top:0;width:0;height:3px;background:#E2BD74"></div></div>
 
-    <!-- Lista de chamados -->
-    <div style="min-height: 0; border-radius: 16px; padding: 24px 28px; background: #2E1B29; display: flex; flex-direction: column; gap: 18px">
-      <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px">
-        <div style="display: flex; flex-direction: column; gap: 4px">
-          <h2 style="margin: 0; font-size: 22px; font-weight: 650">Chamados mais antigos em aberto</h2>
-          <p style="margin: 0; font-size: 15px; color: #C2AEBA">Ordenados pelo tempo de espera</p>
-        </div>
-        <div style="display: flex; align-items: center; gap: 8px; white-space: nowrap">
-          <span style="font-size: 15px; color: #C2AEBA; margin-right: 6px">1 a 7 de 81</span>
-          <button aria-label="Página anterior" style="width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid rgba(255,235,245,.18); background: none; color: #C2AEBA; font-size: 20px; cursor: pointer">‹</button>
-          <button aria-label="Pausar alternância" style="width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid rgba(255,235,245,.18); background: none; color: #C2AEBA; font-size: 15px; cursor: pointer">Ⅱ</button>
-          <button aria-label="Próxima página" style="width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid rgba(255,235,245,.18); background: none; color: #C2AEBA; font-size: 20px; cursor: pointer">›</button>
-        </div>
-      </div>
+    <div id="lista" style="left:0;top:166px;width:864px;height:511px"></div>
+    <div id="vazio" class="fraco" style="left:28px;top:380px;width:808px;text-align:center;font-size:20px;display:none">Nenhum chamado neste filtro.</div>
+  </div>
 
-      <div style="display: flex; flex-direction: column; gap: 10px">
-        <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; color: #C2AEBA">
-          <span style="font-weight: 600; color: #E4D6DE">Idade da fila</span>
-          <span style="display: flex; gap: 18px">
-            <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #8EBCE0"></span>até 4 h <b style="color: #FFFFFF">23</b></span>
-            <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #F2BE5C"></span>4 a 24 h <b style="color: #FFFFFF">31</b></span>
-            <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #FF8E7A"></span>mais de 24 h <b style="color: #FFFFFF">27</b></span>
-          </span>
-        </div>
-        <div style="height: 14px; display: flex; gap: 3px; border-radius: 99px; overflow: hidden">
-          <div style="width: 28.4%; background: #8EBCE0"></div>
-          <div style="width: 38.3%; background: #F2BE5C"></div>
-          <div style="flex: 1; background: #FF8E7A"></div>
-        </div>
-      </div>
-
-      <div style="height: 3px; border-radius: 3px; background: rgba(255,235,245,.10)"><div style="width: 40%; height: 100%; border-radius: 3px; background: #E2BD74"></div></div>
-
-      <div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
-        <div style="flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 20px">
-          <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
-            <div style="font-size: 20px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Condomínio Villa Toscana<span style="font-size: 14px; font-weight: 500; color: #C2AEBA; margin-left: 10px">AT-1027</span></div>
-            <div style="display: flex; align-items: center; gap: 14px; font-size: 15px; color: #E4D6DE; white-space: nowrap">
-              <span style="display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px; border-radius: 99px; font-weight: 650; color: #DDA6CB; background: rgba(221,166,203,.16)"><span style="width: 8px; height: 8px; border-radius: 50%; background: #DDA6CB"></span>Aguardando nossa resposta</span>
-              <span>WhatsApp</span><span style="color: #C2AEBA">Revisão de convenção</span>
-            </div>
-          </div>
-          <div style="text-align: right"><b style="display: block; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: #FF8E7A">27d 4h</b><span style="font-size: 13px; color: #C2AEBA">em aberto</span></div>
-        </div>
-        <div style="flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 20px; border-top: 1px solid rgba(255,235,245,.10)">
-          <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
-            <div style="font-size: 20px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Condomínio Bosque Imperial<span style="font-size: 14px; font-weight: 500; color: #C2AEBA; margin-left: 10px">AT-1052</span></div>
-            <div style="display: flex; align-items: center; gap: 14px; font-size: 15px; color: #E4D6DE; white-space: nowrap">
-              <span style="display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px; border-radius: 99px; font-weight: 650; color: #8EBCE0; background: rgba(142,188,224,.16)"><span style="width: 8px; height: 8px; border-radius: 50%; background: #8EBCE0"></span>Em atendimento</span>
-              <span>E-mail</span><span style="color: #C2AEBA">Parecer jurídico</span>
-            </div>
-          </div>
-          <div style="text-align: right"><b style="display: block; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: #FF8E7A">26d 19h</b><span style="font-size: 13px; color: #C2AEBA">em aberto</span></div>
-        </div>
-        <div style="flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 20px; border-top: 1px solid rgba(255,235,245,.10)">
-          <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
-            <div style="font-size: 20px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Condomínio Residencial Aurora<span style="font-size: 14px; font-weight: 500; color: #C2AEBA; margin-left: 10px">AT-1088</span></div>
-            <div style="display: flex; align-items: center; gap: 14px; font-size: 15px; color: #E4D6DE; white-space: nowrap">
-              <span style="display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px; border-radius: 99px; font-weight: 650; color: #BDB2BA; background: rgba(189,178,186,.16)"><span style="width: 8px; height: 8px; border-radius: 50%; background: #BDB2BA"></span>Aguardando o cliente</span>
-              <span>WhatsApp</span><span style="color: #C2AEBA">Consulta de andamento</span>
-            </div>
-          </div>
-          <div style="text-align: right"><b style="display: block; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: #FF8E7A">25d 2h</b><span style="font-size: 13px; color: #C2AEBA">em aberto</span></div>
-        </div>
-        <div style="flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 20px; border-top: 1px solid rgba(255,235,245,.10)">
-          <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
-            <div style="font-size: 20px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Condomínio Jardim Europa<span style="font-size: 14px; font-weight: 500; color: #C2AEBA; margin-left: 10px">AT-1131</span></div>
-            <div style="display: flex; align-items: center; gap: 14px; font-size: 15px; color: #E4D6DE; white-space: nowrap">
-              <span style="display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px; border-radius: 99px; font-weight: 650; color: #8EBCE0; background: rgba(142,188,224,.16)"><span style="width: 8px; height: 8px; border-radius: 50%; background: #8EBCE0"></span>Em atendimento</span>
-              <span>WhatsApp</span><span style="color: #C2AEBA">Análise de contrato</span>
-            </div>
-          </div>
-          <div style="text-align: right"><b style="display: block; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: #FF8E7A">24d 11h</b><span style="font-size: 13px; color: #C2AEBA">em aberto</span></div>
-        </div>
-        <div style="flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 20px; border-top: 1px solid rgba(255,235,245,.10)">
-          <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
-            <div style="font-size: 20px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Condomínio Pátio do Lago<span style="font-size: 14px; font-weight: 500; color: #C2AEBA; margin-left: 10px">AT-1164</span></div>
-            <div style="display: flex; align-items: center; gap: 14px; font-size: 15px; color: #E4D6DE; white-space: nowrap">
-              <span style="display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px; border-radius: 99px; font-weight: 650; color: #DDA6CB; background: rgba(221,166,203,.16)"><span style="width: 8px; height: 8px; border-radius: 50%; background: #DDA6CB"></span>Aguardando nossa resposta</span>
-              <span>WhatsApp</span><span style="color: #C2AEBA">Conflito condominial</span>
-            </div>
-          </div>
-          <div style="text-align: right"><b style="display: block; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: #FF8E7A">23d 8h</b><span style="font-size: 13px; color: #C2AEBA">em aberto</span></div>
-        </div>
-        <div style="flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 20px; border-top: 1px solid rgba(255,235,245,.10)">
-          <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
-            <div style="font-size: 20px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Condomínio Terras do Sol<span style="font-size: 14px; font-weight: 500; color: #C2AEBA; margin-left: 10px">AT-1203</span></div>
-            <div style="display: flex; align-items: center; gap: 14px; font-size: 15px; color: #E4D6DE; white-space: nowrap">
-              <span style="display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px; border-radius: 99px; font-weight: 650; color: #8EBCE0; background: rgba(142,188,224,.16)"><span style="width: 8px; height: 8px; border-radius: 50%; background: #8EBCE0"></span>Em atendimento</span>
-              <span>E-mail</span><span style="color: #C2AEBA">Notificação extrajudicial</span>
-            </div>
-          </div>
-          <div style="text-align: right"><b style="display: block; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: #FF8E7A">22d 15h</b><span style="font-size: 13px; color: #C2AEBA">em aberto</span></div>
-        </div>
-        <div style="flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 20px; border-top: 1px solid rgba(255,235,245,.10)">
-          <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
-            <div style="font-size: 20px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Condomínio Edifício Horizonte<span style="font-size: 14px; font-weight: 500; color: #C2AEBA; margin-left: 10px">AT-1240</span></div>
-            <div style="display: flex; align-items: center; gap: 14px; font-size: 15px; color: #E4D6DE; white-space: nowrap">
-              <span style="display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px; border-radius: 99px; font-weight: 650; color: #BDB2BA; background: rgba(189,178,186,.16)"><span style="width: 8px; height: 8px; border-radius: 50%; background: #BDB2BA"></span>Aguardando o cliente</span>
-              <span>E-mail</span><span style="color: #C2AEBA">Envio de documento</span>
-            </div>
-          </div>
-          <div style="text-align: right"><b style="display: block; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: #FF8E7A">21d 6h</b><span style="font-size: 13px; color: #C2AEBA">em aberto</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
+  <!-- Detalhes do chamado -->
+  <div id="fundo" data-acao="fechar"><div id="janela" role="dialog" aria-label="Detalhes do chamado" data-acao="nada"></div></div>
 </div>
-</x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
-class Component extends DCLogic {
-  renderVals() {
-    return {};
+
+<script>
+/* DEMONSTRAÇÃO: todos os dados são fictícios e nada é salvo ou enviado.
+   JavaScript ES5, para navegadores antigos de TV. Ao recarregar, volta ao início. */
+(function () {
+  var TROCA_PAGINA = 12000;  // tempo de cada página da lista
+  var NOVO_EVENTO = 10000;   // tempo entre movimentações simuladas
+  var RECOMECO = 1200000;    // a cada 20 min, volta aos dados iniciais
+  var OCIOSO = 120000;       // sem uso, volta à visão geral
+  var POR_PAGINA = 7;
+  var MIN = 60000, HORA = 60 * MIN, DIA = 24 * HORA;
+
+  var STATUS = {
+    N: { nome: 'Aguardando 1ª interação', cor: '#F2BE5C', fundo: '#4D3531' },
+    A: { nome: 'Em atendimento', cor: '#8EBCE0', fundo: '#3D3546' },
+    R: { nome: 'Aguardando nossa resposta', cor: '#DDA6CB', fundo: '#4A3143' },
+    C: { nome: 'Aguardando o cliente', cor: '#BDB2BA', fundo: '#453340' }
+  };
+  var CANAL = { W: 'WhatsApp', E: 'E-mail' };
+  var GRUPO = {
+    J: { nome: 'Jurídico', cor: '#DDA6CB' },
+    D: { nome: 'Administrativo', cor: '#8EBCE0' },
+    O: { nome: 'Outros', cor: '#8D7486' }
+  };
+  var ASSUNTO = [ // na ordem das fatias
+    { nome: 'Análise de contrato', grupo: 'J', cor: '#DDA6CB' },
+    { nome: 'Parecer jurídico', grupo: 'J', cor: '#F2BE5C' },
+    { nome: 'Consulta de andamento', grupo: 'D', cor: '#8EBCE0' },
+    { nome: 'Orientação sobre assembleia', grupo: 'J', cor: '#B79BE8' },
+    { nome: 'Envio de documento', grupo: 'D', cor: '#7FCDB4' },
+    { nome: 'Notificação extrajudicial', grupo: 'J', cor: '#E4D6DE' },
+    { nome: 'Outros assuntos', grupo: 'O', cor: '#6E5867' }
+  ];
+  var DIVERSOS = ['Revisão de convenção', 'Conflito condominial', 'Cobrança de cotas', 'Obra em unidade', 'Multa e advertência'];
+  var IDADE = [
+    { nome: 'até 4 h', cor: '#8EBCE0' },
+    { nome: '4 a 24 h', cor: '#F2BE5C' },
+    { nome: 'mais de 24 h', cor: '#FF8E7A' }
+  ];
+  var CONDOMINIOS = ['Villa Toscana', 'Bosque Imperial', 'Residencial Aurora', 'Jardim Europa', 'Pátio do Lago', 'Terras do Sol',
+    'Edifício Horizonte', 'Parque das Águas', 'Morada do Vale', 'Solar das Palmeiras', 'Vista Alegre', 'Reserva do Parque', 'Portal da Serra',
+    'Costa Dourada', 'Recanto Verde', 'Alto da Colina', 'Jardim das Acácias', 'Torre Central', 'Vila Real', 'Quinta do Bosque'];
+  var EQUIPE = ['Ana', 'Bruno', 'Carla', 'Diego', 'Elisa'];
+  var ACAO = {
+    N: { texto: 'Registrar 1ª interação', vai: 'A', feito: '1ª interação registrada' },
+    A: { texto: 'Aguardar o cliente', vai: 'C', feito: 'Aguardando retorno do cliente' },
+    R: { texto: 'Enviar resposta', vai: 'C', feito: 'Resposta enviada' },
+    C: { texto: 'Cliente respondeu', vai: 'R', feito: 'Cliente respondeu' }
+  };
+  var SEMANA = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+  var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+  var chamados = [], chegaram = { W: 17, E: 5 }, ultimoNumero = 0;
+  var respostaHoje = 42, filtro = null, pagina = 0, pausado = false, decorrido = 0;
+  var aberto = null, focoAntes = null, ultimoUso = agora(), comeco = agora(), linhas = [], rotulos = [], fatias = '', tempoAviso;
+
+  function agora() { return new Date().getTime(); }
+  function el(id) { return document.getElementById(id); }
+  function dois(n) { return (n < 10 ? '0' : '') + n; }
+  function sorteio(n) { return Math.floor(Math.random() * n); }
+  function html(no, texto) { if (no._html !== texto) { no._html = texto; no.innerHTML = texto; } }
+  function classe(no, nome, liga) {
+    var c = (' ' + no.className + ' ').replace(' ' + nome + ' ', ' ').replace(/^\s+|\s+$/g, '');
+    no.className = liga ? c + ' ' + nome : c;
   }
-}
+  function duracao(ms) {
+    var m = Math.max(1, Math.floor(ms / MIN)), h = Math.floor(m / 60);
+    if (h >= 24) { return Math.floor(h / 24) + 'd ' + (h % 24) + 'h'; }
+    return h ? h + 'h ' + dois(m % 60) : m + ' min';
+  }
+  function faixaIdade(c) { var t = agora() - c.inicio; return t < 4 * HORA ? 0 : t < DIA ? 1 : 2; }
+  function dataHora(ms) {
+    var d = new Date(ms);
+    return dois(d.getDate()) + '/' + dois(d.getMonth() + 1) + ' às ' + dois(d.getHours()) + ':' + dois(d.getMinutes());
+  }
+
+  /* ---------- Dados iniciais: 81 chamados que somam os totais do painel ---------- */
+  function criaDados() {
+    var semente = 7, i, j, x, t = agora(), pares = [], semInteracao = [], temas = [], idade, par, tema;
+    function acaso(n) { semente = (semente * 1103 + 12345) % 65536; return Math.floor(semente / 65536 * n); }
+    function poe(lista, valor, vezes) { while (vezes-- > 0) { lista.push(valor); } }
+    function mistura(lista) {
+      for (i = lista.length - 1; i > 0; i--) { j = acaso(i + 1); x = lista[i]; lista[i] = lista[j]; lista[j] = x; }
+    }
+    var primeiros = [ // status, canal, assunto, número, dias, horas, tema específico
+      ['R', 'W', 6, 1027, 27, 4, 0], ['A', 'E', 1, 1052, 26, 19], ['C', 'W', 2, 1088, 25, 2], ['A', 'W', 0, 1131, 24, 11],
+      ['R', 'W', 6, 1164, 23, 8, 1], ['A', 'E', 5, 1203, 22, 15], ['C', 'E', 4, 1240, 21, 6]
+    ];
+    poe(pares, 'AW', 28); poe(pares, 'AE', 6); poe(pares, 'RW', 14); poe(pares, 'RE', 5); poe(pares, 'CW', 6); poe(pares, 'CE', 1);
+    poe(semInteracao, 'NW', 11); poe(semInteracao, 'NE', 3);
+    poe(temas, 0, 13); poe(temas, 1, 11); poe(temas, 2, 10); poe(temas, 3, 10); poe(temas, 4, 8); poe(temas, 5, 7); poe(temas, 6, 15);
+    mistura(pares); mistura(semInteracao); mistura(temas);
+    ultimoNumero = 1240;
+    for (i = 0; i < 81; i++) {
+      if (i < 7) {
+        x = primeiros[i];
+        chamados.push({ numero: x[3], condominio: CONDOMINIOS[i], status: x[0], canal: x[1], assunto: x[2],
+          tema: x[2] === 6 ? DIVERSOS[x[6]] : ASSUNTO[x[2]].nome, inicio: t - x[4] * DIA - x[5] * HORA - 20 * MIN, quem: EQUIPE[i % 5] });
+        continue;
+      }
+      if (i < 27) { idade = 20.6 * DIA - (i - 7) * 0.98 * DIA - (i % 3) * 2 * HORA; }
+      else if (i < 58) { idade = 23.4 * HORA - (i - 27) * 37 * MIN; }
+      else { idade = 3.7 * HORA - (i - 58) * 9.6 * MIN; }
+      par = (i === 44 || i === 48 || i === 52 || i === 56 || (i > 58 && i < 78 && i % 2)) ? semInteracao.pop() : pares.pop();
+      tema = temas.pop();
+      ultimoNumero += 7 + i % 5;
+      chamados.push({ numero: ultimoNumero, condominio: CONDOMINIOS[(i * 7 + 3) % 20], status: par.charAt(0), canal: par.charAt(1), assunto: tema,
+        tema: tema === 6 ? DIVERSOS[i % 5] : ASSUNTO[tema].nome, inicio: t - idade, quem: par.charAt(0) === 'N' ? '' : EQUIPE[i % 5] });
+    }
+  }
+
+  /* ---------- Desenho ---------- */
+  function passa(c) {
+    if (!filtro) { return true; }
+    if (filtro.tipo === 'status') { return c.status === filtro.valor; }
+    if (filtro.tipo === 'canal') { return c.canal === filtro.valor; }
+    if (filtro.tipo === 'grupo') { return ASSUNTO[c.assunto].grupo === filtro.valor; }
+    if (filtro.tipo === 'assunto') { return c.assunto === +filtro.valor; }
+    return faixaIdade(c) === +filtro.valor;
+  }
+  function visiveis() {
+    var r = [], i;
+    for (i = 0; i < chamados.length; i++) { if (passa(chamados[i])) { r.push(chamados[i]); } }
+    return r;
+  }
+  function nomeFiltro() {
+    var v = filtro.valor;
+    if (filtro.tipo === 'status') { return STATUS[v].nome; }
+    if (filtro.tipo === 'canal') { return CANAL[v]; }
+    if (filtro.tipo === 'grupo') { return GRUPO[v].nome; }
+    if (filtro.tipo === 'assunto') { return ASSUNTO[v].nome; }
+    return 'Abertos há ' + IDADE[v].nome;
+  }
+  function etiqueta(c) {
+    var s = STATUS[c.status];
+    return '<span class="etiqueta" style="color:' + s.cor + ';background:' + s.fundo + '"><span class="ponto" style="background:' + s.cor + '"></span>' + s.nome + '</span>';
+  }
+  function bolinha(cor) { return '<span class="ponto" style="background:' + cor + '"></span>'; }
+
+  function desenhaTotais() {
+    var n = { N: 0, A: 0, R: 0, C: 0 }, w = { N: 0, A: 0, R: 0, C: 0 }, g = { J: 0, D: 0, O: 0 };
+    var a = [0, 0, 0, 0, 0, 0, 0], idades = [0, 0, 0], atrasados = 0, whats = 0, total = chamados.length, i, c, k, f, nos, p;
+    for (i = 0; i < total; i++) {
+      c = chamados[i]; f = faixaIdade(c);
+      n[c.status]++; a[c.assunto]++; g[ASSUNTO[c.assunto].grupo]++; idades[f]++;
+      if (c.canal === 'W') { w[c.status]++; whats++; }
+      if (c.status === 'N' && f > 0) { atrasados++; }
+    }
+    for (k in n) {
+      html(el('n-' + k), '' + n[k]);
+      html(el('c-' + k), 'WhatsApp <b>' + w[k] + '</b> · E-mail <b>' + (n[k] - w[k]) + '</b>');
+    }
+    html(el('atrasados'), atrasados ? atrasados + ' há mais de 4 h' : 'Nenhum acima de 4 h');
+    html(el('hoje-W'), '' + chegaram.W); html(el('hoje-E'), '' + chegaram.E);
+    html(el('total-W'), '' + whats); html(el('total-E'), '' + (total - whats));
+    html(el('sem-W'), '' + w.N); html(el('sem-E'), '' + (n.N - w.N));
+    html(el('hoje-resposta'), respostaHoje + ' min');
+    html(el('total'), total + ' chamados abertos');
+
+    nos = el('fichas').children; i = 0; p = 0;
+    for (k in g) {
+      html(nos[i], bolinha(GRUPO[k].cor) + GRUPO[k].nome + ' <b>' + g[k] + '</b> <span class="fraco">' + Math.round(g[k] / total * 100) + '%</span>');
+      nos[i].style.left = p + 'px'; p += nos[i].offsetWidth + 10; i++;
+    }
+    p = 28;
+    for (i = 2; i >= 0; i--) {
+      html(el('idade' + i), bolinha(IDADE[i].cor) + IDADE[i].nome + ' <b>' + idades[i] + '</b>');
+      el('idade' + i).style.right = p + 'px'; p += el('idade' + i).offsetWidth + 8;
+    }
+    el('barra0').style.width = idades[0] / total * 100 + '%';
+    el('barra1').style.left = idades[0] / total * 100 + '%';
+    el('barra1').style.width = idades[1] / total * 100 + '%';
+    desenhaPizza(a, total);
+  }
+
+  function desenhaPizza(a, total) {
+    var chave = a.join() + (filtro ? filtro.tipo + filtro.valor : ''), i, s, meio, ang = -Math.PI / 2, fim, x, y, lados = [[], []], lado, j, item, apagada;
+    if (chave === fatias) { return; }
+    fatias = chave;
+    function px(r, t) { return (440 + r * Math.cos(t)).toFixed(1); }
+    function py(r, t) { return (147 + r * Math.sin(t)).toFixed(1); }
+    s = '<svg width="880" height="294" viewBox="0 0 880 294">';
+    for (i = 0; i < 7; i++) {
+      rotulos[i].style.display = a[i] ? 'block' : 'none';
+      if (!a[i]) { continue; }
+      fim = ang + a[i] / total * Math.PI * 2; meio = (ang + fim) / 2;
+      apagada = filtro && ((filtro.tipo === 'assunto' && +filtro.valor !== i) || (filtro.tipo === 'grupo' && ASSUNTO[i].grupo !== filtro.valor));
+      s += '<path data-filtro="assunto:' + i + '" opacity="' + (apagada ? 0.3 : 1) + '" fill="' + ASSUNTO[i].cor + '" stroke="#2E1B29" stroke-width="3" d="M440 147L' + px(118, ang) + ' ' + py(118, ang) +
+        'A118 118 0 ' + (fim - ang > Math.PI ? 1 : 0) + ' 1 ' + px(118, fim) + ' ' + py(118, fim) + 'Z"></path>';
+      if (a[i] / total >= 0.05) {
+        s += '<text data-filtro="assunto:' + i + '" x="' + px(77, meio) + '" y="' + (+py(77, meio) + 6) + '" text-anchor="middle" font-size="18" font-weight="700" fill="' + (i === 6 ? '#FFFFFF' : '#21131D') + '">' + Math.round(a[i] / total * 100) + '%</text>';
+      }
+      lados[Math.cos(meio) >= 0 ? 0 : 1].push({ i: i, meio: meio, y: +py(138, meio) });
+      ang = fim;
+    }
+    for (lado = 0; lado < 2; lado++) { // legendas dos lados, sem sobreposição
+      lados[lado].sort(function (p, q) { return p.y - q.y; });
+      for (j = 0; j < lados[lado].length; j++) {
+        item = lados[lado][j];
+        item.y = Math.max(item.y, j ? lados[lado][j - 1].y + 46 : 22);
+      }
+      for (j = lados[lado].length - 1; j >= 0; j--) {
+        item = lados[lado][j];
+        item.y = Math.min(item.y, j === lados[lado].length - 1 ? 272 : lados[lado][j + 1].y - 46);
+        i = item.i; x = lado ? 252 : 628; y = item.y.toFixed(1);
+        s += '<polyline fill="none" stroke="' + ASSUNTO[i].cor + '" stroke-width="1.5" points="' + px(121, item.meio) + ',' + py(121, item.meio) + ' ' +
+          px(138, item.meio) + ',' + py(138, item.meio) + ' ' + (lado ? 290 : 590) + ',' + y + ' ' + x + ',' + y + '"></polyline>' +
+          '<circle cx="' + x + '" cy="' + y + '" r="3" fill="' + ASSUNTO[i].cor + '"></circle>';
+        rotulos[i].style.top = (item.y - 22) + 'px';
+        rotulos[i].style.left = (lado ? 4 : 636) + 'px';
+        rotulos[i].style.textAlign = lado ? 'right' : 'left';
+        html(rotulos[i], ASSUNTO[i].nome + '<span>' + a[i] + (a[i] === 1 ? ' chamado' : ' chamados') + ' · ' + (i === 6 ? 'Diversos' : GRUPO[ASSUNTO[i].grupo].nome) + '</span>');
+      }
+    }
+    el('pizza').innerHTML = s + '</svg>';
+  }
+
+  function desenhaLista() {
+    var lista = visiveis(), paginas = Math.max(1, Math.ceil(lista.length / POR_PAGINA)), i, c, p;
+    if (pagina >= paginas) { pagina = 0; }
+    p = pagina * POR_PAGINA;
+    for (i = 0; i < POR_PAGINA; i++) {
+      c = lista[p + i];
+      linhas[i].style.display = c ? 'block' : 'none';
+      if (!c) { continue; }
+      linhas[i].setAttribute('data-chamado', c.numero);
+      html(linhas[i], (i ? '<div class="linha"></div>' : '') +
+        '<div class="nome">Condomínio ' + c.condominio + '<span>AT-' + c.numero + '</span></div>' +
+        '<div class="detalhe">' + etiqueta(c) + CANAL[c.canal] + '<span class="fraco" style="margin-left:14px">' + c.tema + '</span></div>' +
+        '<div class="espera" style="color:' + IDADE[faixaIdade(c)].cor + '">' + duracao(agora() - c.inicio) + '</div><div class="aberto">em aberto</div>');
+    }
+    html(el('faixa'), lista.length ? (p + 1) + ' a ' + Math.min(p + POR_PAGINA, lista.length) + ' de ' + lista.length : '0 chamados');
+    html(el('titulo'), filtro ? nomeFiltro() : 'Chamados mais antigos em aberto');
+    el('vazio').style.display = lista.length ? 'none' : 'block';
+  }
+
+  function desenha() {
+    var nos = document.querySelectorAll('.nav[data-filtro]'), i, liga;
+    desenhaTotais(); desenhaLista();
+    for (i = 0; i < nos.length; i++) {
+      liga = !!filtro && nos[i].getAttribute('data-filtro') === filtro.tipo + ':' + filtro.valor;
+      classe(nos[i], 'ligado', liga);
+    }
+  }
+
+  function avisa(texto, cor) {
+    var a = el('aviso');
+    html(a, bolinha(cor) + texto);
+    a.style.opacity = 1;
+    clearTimeout(tempoAviso);
+    tempoAviso = setTimeout(function () { a.style.opacity = 0; }, 5000);
+  }
+
+  /* ---------- Detalhes ---------- */
+  function acha(numero) {
+    for (var i = 0; i < chamados.length; i++) { if (chamados[i].numero === +numero) { return chamados[i]; } }
+    return null;
+  }
+  function campo(x, y, nome, valor) { return '<div class="campo" style="left:' + x + 'px;top:' + y + 'px">' + nome + '<b>' + valor + '</b></div>'; }
+  function passoHistorico(y, cor, texto, quando) {
+    return '<div class="passo" style="top:' + y + 'px">' + bolinha(cor) + texto + '<span class="fraco" style="margin-left:12px;font-size:15px">' + quando + '</span></div>';
+  }
+  function abre(c) {
+    var s, h = c.historico || [], i, y = 402;
+    if (!aberto) { focoAntes = document.activeElement; }
+    aberto = c;
+    s = '<h2 style="left:40px;top:34px;font-size:32px;line-height:40px">Condomínio ' + c.condominio + '</h2>' +
+      '<div style="left:40px;top:84px;font-size:17px;line-height:28px;white-space:nowrap">' + etiqueta(c) + '<span class="fraco">AT-' + c.numero + '</span></div>' +
+      '<div class="linha" style="left:40px;top:134px;width:880px"></div>' +
+      campo(40, 156, 'Assunto', c.tema) + campo(400, 156, 'Categoria', GRUPO[ASSUNTO[c.assunto].grupo].nome) + campo(680, 156, 'Canal', CANAL[c.canal]) +
+      campo(40, 234, 'Em aberto há', duracao(agora() - c.inicio)) + campo(400, 234, 'Responsável', c.quem || 'Sem responsável') + campo(680, 234, 'Aberto em', dataHora(c.inicio)) +
+      '<div class="linha" style="left:40px;top:316px;width:880px"></div>' +
+      '<h2 style="left:40px;top:338px">Histórico</h2>' +
+      passoHistorico(382, '#8D7486', 'Chamado recebido por ' + CANAL[c.canal], dataHora(c.inicio));
+    if (c.quem && !c.assumidoAgora) { y += 16; s += passoHistorico(y, '#8EBCE0', c.quem + ' assumiu o atendimento', dataHora(c.inicio + Math.min(42 * MIN, (agora() - c.inicio) / 2))); y += 20; }
+    for (i = Math.max(0, h.length - 4); i < h.length; i++) { y += 16; s += passoHistorico(y, STATUS[h[i].status].cor, h[i].texto, dataHora(h[i].quando)); y += 20; }
+    s += '<div class="botao principal nav" tabindex="0" role="button" data-acao="avanca" id="avanca" style="left:40px;width:320px">' + ACAO[c.status].texto + '</div>' +
+      '<div class="botao nav" tabindex="0" role="button" data-acao="encerra" style="left:380px;width:260px">Encerrar chamado</div>' +
+      '<div class="botao nav" tabindex="0" role="button" data-acao="fechar" style="left:660px;width:260px">Fechar</div>';
+    el('janela').innerHTML = s;
+    el('fundo').style.display = 'block';
+    el('avanca').focus();
+  }
+  function fecha() {
+    if (!aberto) { return; }
+    aberto = null; el('fundo').style.display = 'none';
+    if (focoAntes && focoAntes.focus && focoAntes.offsetWidth) { focoAntes.focus(); }
+  }
+
+  /* ---------- Mudanças nos chamados ---------- */
+  function avanca(c) {
+    var a = ACAO[c.status];
+    if (c.status === 'N') {
+      c.quem = EQUIPE[c.numero % 5]; c.assumidoAgora = true;
+      respostaHoje = Math.max(30, Math.min(55, respostaHoje + (sorteio(2) ? 1 : -1)));
+    }
+    c.status = a.vai;
+    c.historico = c.historico || [];
+    c.historico.push({ texto: a.feito + (a.vai === 'R' ? '' : ' · ' + c.quem), status: a.vai, quando: agora() });
+    avisa(a.feito + ' · AT-' + c.numero, STATUS[a.vai].cor);
+  }
+  function encerra(c) {
+    for (var i = 0; i < chamados.length; i++) { if (chamados[i] === c) { chamados.splice(i, 1); break; } }
+    avisa('Chamado encerrado · AT-' + c.numero, '#7FCDB4');
+  }
+  function novo() {
+    var canal = sorteio(4) ? 'W' : 'E', tema = sorteio(7), c;
+    ultimoNumero += 1 + sorteio(3);
+    c = { numero: ultimoNumero, condominio: CONDOMINIOS[sorteio(20)], status: 'N', canal: canal, assunto: tema,
+      tema: tema === 6 ? DIVERSOS[sorteio(5)] : ASSUNTO[tema].nome, inicio: agora(), quem: '' };
+    chamados.push(c); chegaram[canal]++;
+    avisa('Novo chamado · Condomínio ' + c.condominio + ' · ' + CANAL[canal], '#F2BE5C');
+  }
+  function sorteia(status, soRecentes) { // nunca mexe no chamado que está aberto na tela
+    var r = [], i, c;
+    for (i = 0; i < chamados.length; i++) {
+      c = chamados[i];
+      if (c.status === status && c !== aberto && !(soRecentes && faixaIdade(c) === 2)) { r.push(c); }
+    }
+    return r.length ? r[sorteio(r.length)] : null;
+  }
+  function simula() {
+    var alvo = { N: 14, A: 37, R: 21, C: 9 }, n = { N: 0, A: 0, R: 0, C: 0 }, total = chamados.length, dado = sorteio(10), k, nota, maior = -1e9, status, c, i;
+    if (total < 77 || (dado < 2 && total < 86)) { novo(); }
+    else if (total > 85 || dado < 4) { c = sorteia('A', true) || sorteia('R', true); if (c) { encerra(c); } }
+    else { // avança um chamado da fila que está mais acima do normal
+      for (i = 0; i < total; i++) { n[chamados[i].status]++; }
+      for (k in alvo) { nota = n[k] - alvo[k] + sorteio(4); if (nota > maior) { maior = nota; status = k; } }
+      c = sorteia(status);
+      if (c && (status === 'R' || status === 'C') && n.A < alvo.A) {
+        c.status = 'A';
+        c.historico = c.historico || [];
+        c.historico.push({ texto: 'Atendimento retomado · ' + c.quem, status: 'A', quando: agora() });
+        avisa('Atendimento retomado · AT-' + c.numero, STATUS.A.cor);
+      } else if (c) { avanca(c); }
+    }
+    desenha();
+  }
+  function recomeca() {
+    chamados = []; chegaram = { W: 17, E: 5 }; respostaHoje = 42; comeco = agora();
+    criaDados(); desenha();
+  }
+
+  /* ---------- Interação: ponteiro, toque e controle remoto ---------- */
+  function vaiPagina(d) {
+    var n = Math.max(1, Math.ceil(visiveis().length / POR_PAGINA));
+    pagina = (pagina + d + n) % n; decorrido = 0; desenhaLista();
+  }
+  function poePausa(p) {
+    pausado = p;
+    el('icone-pausa').setAttribute('d', p ? 'M6 3l11 7-11 7z' : 'M5 4h3v12h-3zM12 4h3v12h-3z');
+    el('pausa').setAttribute('aria-label', p ? 'Retomar alternância' : 'Pausar alternância');
+  }
+  function poeFiltro(texto) {
+    var p = texto ? texto.split(':') : null;
+    filtro = !p || (filtro && filtro.tipo === p[0] && filtro.valor === p[1]) ? null : { tipo: p[0], valor: p[1] };
+    pagina = 0; decorrido = 0; desenha();
+  }
+  function ativa(no) {
+    var f, a, n, c;
+    while (no && no !== document) {
+      if (no.getAttribute) {
+        f = no.getAttribute('data-filtro'); a = no.getAttribute('data-acao'); n = no.getAttribute('data-chamado');
+        if (f || a || n) { break; }
+      }
+      no = no.parentNode;
+    }
+    if (!no || no === document) { return; }
+    if (f) { poeFiltro(f); }
+    else if (n) { c = acha(n); if (c) { abre(c); } }
+    else if (a === 'anterior') { vaiPagina(-1); }
+    else if (a === 'proxima') { vaiPagina(1); }
+    else if (a === 'pausa') { poePausa(!pausado); }
+    else if (a === 'fechar') { fecha(); }
+    else if (a === 'avanca') { avanca(aberto); desenha(); abre(aberto); }
+    else if (a === 'encerra') { encerra(aberto); desenha(); fecha(); }
+  }
+  function move(dx, dy) { // foco vai para o elemento mais próximo na direção da seta
+    var nos = (aberto ? el('janela') : el('palco')).querySelectorAll('.nav'), atual = document.activeElement, r, q, i, frente, lado, nota, melhor = null, menor = 1e9, dentro = false;
+    for (i = 0; i < nos.length; i++) { if (nos[i] === atual) { dentro = true; } }
+    if (!dentro || !atual.offsetWidth) { nos[0].focus(); return; }
+    r = atual.getBoundingClientRect();
+    for (i = 0; i < nos.length; i++) {
+      if (nos[i] === atual || !nos[i].offsetWidth) { continue; }
+      q = nos[i].getBoundingClientRect();
+      if (dx) { frente = dx > 0 ? q.left - r.right : r.left - q.right; lado = Math.max(0, q.top - r.bottom, r.top - q.bottom); }
+      else { frente = dy > 0 ? q.top - r.bottom : r.top - q.bottom; lado = Math.max(0, q.left - r.right, r.left - q.right); }
+      if (frente < -3) { continue; }
+      nota = frente + lado * 3 + (dx ? Math.abs(q.top + q.bottom - r.top - r.bottom) : Math.abs(q.left - r.left)) * 0.1;
+      if (nota < menor) { menor = nota; melhor = nos[i]; }
+    }
+    if (melhor) { melhor.focus(); }
+  }
+  document.addEventListener('click', function (e) { ultimoUso = agora(); ativa(e.target); }, false);
+  document.addEventListener('mousedown', function () { classe(document.body, 'teclado', false); }, false);
+  document.addEventListener('keydown', function (e) {
+    var t = e.keyCode, usado = true;
+    ultimoUso = agora();
+    if (t >= 37 && t <= 40) { classe(document.body, 'teclado', true); move(t === 37 ? -1 : t === 39 ? 1 : 0, t === 38 ? -1 : t === 40 ? 1 : 0); }
+    else if (t === 9) { classe(document.body, 'teclado', true); usado = false; }
+    else if (t === 13 || t === 32) { ativa(document.activeElement); }
+    // Voltar: Esc, Backspace, LG (461) e Samsung (10009)
+    else if ((t === 27 || t === 8 || t === 461 || t === 10009) && (aberto || filtro)) { if (aberto) { fecha(); } else { poeFiltro(null); } }
+    else { usado = false; }
+    if (usado) { e.preventDefault(); }
+  }, false);
+
+  /* ---------- Relógio, tela e início ---------- */
+  function relogio() {
+    var d = new Date();
+    html(el('hora'), dois(d.getHours()) + ':' + dois(d.getMinutes()));
+    html(el('segundos'), ':' + dois(d.getSeconds()));
+    html(el('data'), SEMANA[d.getDay()] + ', ' + d.getDate() + ' de ' + MESES[d.getMonth()]);
+  }
+  function ajusta() { // encaixa o palco em qualquer resolução, sem cortar
+    var l = window.innerWidth || document.documentElement.clientWidth, a = window.innerHeight || document.documentElement.clientHeight, s, t, p = el('palco').style;
+    if (!l || !a) { return; }
+    s = Math.min(l / 1920, a / 1080);
+    t = 'translate(' + Math.round((l - 1920 * s) / 2) + 'px,' + Math.round((a - 1080 * s) / 2) + 'px) scale(' + s + ')';
+    if (ajusta.ultimo !== t) { ajusta.ultimo = t; p.webkitTransform = t; p.transform = t; }
+  }
+  function inicia() {
+    var i, d;
+    for (i = 0; i < POR_PAGINA; i++) {
+      d = document.createElement('div'); d.className = 'chamado nav'; d.tabIndex = 0; d.setAttribute('role', 'button');
+      d.style.top = i * 73 + 'px'; el('lista').appendChild(d); linhas.push(d);
+    }
+    for (i = 0; i < 7; i++) {
+      d = document.createElement('div'); d.className = 'assunto nav'; d.tabIndex = 0; d.setAttribute('role', 'button');
+      d.setAttribute('data-filtro', 'assunto:' + i); el('assuntos').appendChild(d); rotulos.push(d);
+    }
+    criaDados(); ajusta(); relogio(); desenha();
+    window.addEventListener('resize', ajusta, false);
+    window.addEventListener('load', function () { ajusta(); desenha(); }, false);
+    setInterval(function () {
+      relogio(); ajusta();
+      if ((filtro || aberto) && agora() - ultimoUso > OCIOSO) { fecha(); poeFiltro(null); }
+      if (!filtro && !aberto && agora() - comeco > RECOMECO) { recomeca(); }
+      if (!pausado && !aberto) {
+        decorrido += 1000;
+        if (decorrido >= TROCA_PAGINA) { vaiPagina(1); }
+      }
+      el('progresso').style.width = decorrido / TROCA_PAGINA * 100 + '%';
+    }, 1000);
+    setInterval(simula, NOVO_EVENTO);
+  }
+  inicia();
+})();
 </script>
 </body>
 </html>
