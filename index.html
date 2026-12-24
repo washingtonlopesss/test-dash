@@ -1,238 +1,310 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard TV</title>
-<style>
-/* CSS básico para navegadores antigos de TV: sem grid, flex, variáveis, calc ou min.
-   Posições em % da tela; textos em vh (1vh = 1% da altura). */
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
-body { position: relative; color: #f4f5f6; font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 2.2vh; line-height: 1.3; }
-
-h1 { position: absolute; left: 2.6%; top: 3.4%; font-size: 4.1vh; font-weight: bold; }
-.data { position: absolute; right: 2.6%; top: 4.6%; font-size: 2.4vh; color: #a3abb3; }
-h2 { position: absolute; left: 2.8vh; top: 2vh; font-size: 2.4vh; font-weight: bold; }
-
-.painel { position: absolute; background: #0f1113; border-radius: 1.1vh; overflow: hidden; }
-.kpi { top: 11.5%; height: 17.6%; width: 22.76%; padding: 1.5vh 2.8vh; }
-.k1 { left: 2.6%; }
-.k2 { left: 26.61%; }
-.k3 { left: 50.63%; }
-.k4 { left: 74.64%; }
-.horas { left: 2.6%; top: 31.3%; width: 58.9%; height: 33.1%; }
-.categorias { left: 62.75%; top: 31.3%; width: 34.65%; height: 33.1%; }
-.equipes { left: 2.6%; top: 66.7%; width: 46.77%; height: 29.6%; }
-.chamados { left: 50.63%; top: 66.7%; width: 46.77%; height: 29.6%; }
-
-.rotulo { color: #a3abb3; }
-.valor { font-size: 6.6vh; line-height: 8vh; font-weight: bold; }
-.nota { font-size: 2vh; color: #a3abb3; }
-
-.barras { position: absolute; left: 2vh; right: 2vh; top: 7vh; bottom: 1.8vh; }
-.coluna { position: relative; float: left; width: 10%; height: 100%; text-align: center; }
-.area { position: absolute; left: 0; right: 0; top: 0; bottom: 3.4vh; border-bottom: 2px solid #25292d; }
-.barra { position: absolute; left: 10%; right: 10%; bottom: 0; background: #2b6f68; border-radius: .4vh .4vh 0 0; }
-.pico { background: #35c2b0; }
-.barra b { position: absolute; left: 0; right: 0; bottom: 100%; }
-.coluna span { position: absolute; left: 0; right: 0; bottom: 0; font-size: 2vh; color: #a3abb3; }
-
-.lista { position: absolute; left: 2.8vh; right: 2.8vh; top: 6.4vh; bottom: 1.6vh; }
-.item { height: 20%; }
-.item b { float: right; }
-.faixa { height: .9vh; margin-top: .4vh; background: #35c2b0; border-radius: .4vh; }
-
-.tabela { position: absolute; left: 2.8vh; right: 2.8vh; top: 6.2vh; }
-table { width: 100%; border-collapse: collapse; }
-th { font-size: 1.9vh; font-weight: normal; color: #a3abb3; text-align: left; padding-bottom: .6vh; }
-td { font-size: 2.2vh; border-top: 1px solid #25292d; padding: .7vh 0; white-space: nowrap; }
-th.num, td.num { text-align: right; }
-.ponto { display: inline-block; width: 1.3vh; height: 1.3vh; border-radius: 50%; margin-right: 1vh; }
-.ok { background: #35c2b0; }
-.andamento { background: #f5b041; }
-.critico { background: #ff6b5e; }
-
-/* Movimento */
-#hora { display: inline-block; width: 11vh; text-align: center; }
-.vivo { display: inline-block; width: 1.5vh; height: 1.5vh; margin-right: 1vh; border-radius: 50%; background: #35c2b0; -webkit-animation: pulsar 1.6s infinite; animation: pulsar 1.6s infinite; }
-@-webkit-keyframes pulsar { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
-@keyframes pulsar { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
-.barra { -webkit-transition: height .8s; transition: height .8s; }
-.faixa { -webkit-transition: width .8s; transition: width .8s; }
-.valor, .barra b, .item b, td { -webkit-transition: color .8s; transition: color .8s; }
-.valor.mudou, .barra b.mudou, .item b.mudou, td.mudou { color: #35c2b0; }
-</style>
+<meta charset="utf-8">
+<title>Painel do Atendimento Consultivo</title>
+<link rel="stylesheet" href="./vendor/google-fonts/fonts.css">
+<script src="./vendor/open-from-disk.js" data-key="9804fcdd-416c-40de-b714-92a6229e1ba7" data-page="Main.dc.html" onerror="if(location.protocol==='file:')document.addEventListener('DOMContentLoaded',function(){document.body.textContent='This page needs the files beside it. Extract the whole .zip file first, then open the page from the extracted folder.'})"></script>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
 </head>
 <body>
-<h1>Central de Atendimento</h1>
-<p class="data"><span class="vivo"></span>Ao vivo · <span id="data">23/12/2026</span> · <span id="hora">18:00:00</span> · Dados fictícios</p>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#E2BD74}a:hover{color:#F2D9A4}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip}
+.t tbody td,.t tbody th{border-top:1px solid rgba(255,235,245,.10)}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; box-sizing: border-box; padding: 40px 48px; display: flex; flex-direction: column; gap: 24px; background: #21131D; color: #FFFFFF; font-family: 'Instrument Sans', 'Segoe UI', Arial, sans-serif; font-variant-numeric: tabular-nums; overflow: hidden">
 
-<div class="painel kpi k1"><p class="rotulo">Chamados</p><p class="valor">342</p><p class="nota">Nas últimas 10 horas</p></div>
-<div class="painel kpi k2"><p class="rotulo">Resolvidos</p><p class="valor">318</p><p class="nota">93% do total</p></div>
-<div class="painel kpi k3"><p class="rotulo">Em aberto</p><p class="valor">24</p><p class="nota">3 críticos</p></div>
-<div class="painel kpi k4"><p class="rotulo">Dentro do SLA</p><p class="valor">94%</p><p class="nota">Meta: 90%</p></div>
+  <!-- Cabeçalho -->
+  <header style="height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 32px">
+    <div style="display: flex; align-items: center; gap: 28px">
+      <img src="./assets/8c60ddc7eac8383b5a50135ad6248762.png" alt="Karpat Sociedade de Advogados" style="height: 58px; width: auto; display: block; filter: brightness(0) invert(1)">
+      <div style="width: 2px; height: 44px; background: rgba(255,235,245,.14)"></div>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <h1 style="margin: 0; font-size: 34px; font-weight: 650; letter-spacing: -.01em; line-height: 1.1">Atendimento Consultivo</h1>
+        <p style="margin: 0; font-size: 16px; color: #C2AEBA">Chamados dos condomínios por WhatsApp e E-mail</p>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 28px">
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+        <span style="font-size: 52px; font-weight: 650; letter-spacing: -.02em; line-height: 1">15:26<span style="font-size: 30px; font-weight: 600; color: #C2AEBA; margin-left: 2px">:42</span></span>
+        <span style="font-size: 16px; color: #C2AEBA">Segunda-feira, 14 de dezembro</span>
+      </div>
+    </div>
+  </header>
 
-<div class="painel horas">
-  <h2>Chamados por hora</h2>
-  <div class="barras">
-    <div class="coluna"><div class="area"><div class="barra" style="height:30%"><b>18</b></div></div><span>08h</span></div>
-    <div class="coluna"><div class="area"><div class="barra" style="height:52%"><b>31</b></div></div><span>09h</span></div>
-    <div class="coluna"><div class="area"><div class="barra" style="height:71%"><b>42</b></div></div><span>10h</span></div>
-    <div class="coluna"><div class="area"><div class="barra" style="height:79%"><b>47</b></div></div><span>11h</span></div>
-    <div class="coluna"><div class="area"><div class="barra" style="height:49%"><b>29</b></div></div><span>12h</span></div>
-    <div class="coluna"><div class="area"><div class="barra" style="height:44%"><b>26</b></div></div><span>13h</span></div>
-    <div class="coluna"><div class="area"><div class="barra" style="height:74%"><b>44</b></div></div><span>14h</span></div>
-    <div class="coluna"><div class="area"><div class="barra pico" style="height:82%"><b>49</b></div></div><span>15h</span></div>
-    <div class="coluna"><div class="area"><div class="barra" style="height:64%"><b>38</b></div></div><span>16h</span></div>
-    <div class="coluna"><div class="area"><div class="barra" style="height:30%"><b>18</b></div></div><span>17h</span></div>
-  </div>
+  <!-- Indicadores -->
+  <section style="height: 196px; display: grid; grid-template-columns: 1.45fr 1fr 1fr 1fr 1.35fr; gap: 20px">
+
+    <button style="all: unset; box-sizing: border-box; cursor: pointer; border-radius: 16px; padding: 22px 28px; background: rgba(242,190,92,.12); border: 1.5px solid rgba(242,190,92,.50); display: flex; flex-direction: column; justify-content: space-between">
+      <span style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+        <span style="font-size: 20px; font-weight: 600; color: #F6E6C6">Aguardando 1ª interação</span>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #21131D; background: #F2BE5C; border-radius: 99px; padding: 4px 10px">Agir agora</span>
+      </span>
+      <span style="display: flex; align-items: flex-end; gap: 28px">
+        <span style="font-size: 104px; font-weight: 700; letter-spacing: -.04em; line-height: .9; color: #F2BE5C">14</span>
+        <span style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 2px; font-size: 17px; color: #E4D6DE">
+          <span style="color: #FF8E7A; font-weight: 650">4 há mais de 4 h</span>
+          <span>WhatsApp <b style="color: #FFFFFF">11</b> · E-mail <b style="color: #FFFFFF">3</b></span>
+        </span>
+      </span>
+    </button>
+
+    <button style="all: unset; box-sizing: border-box; cursor: pointer; border-radius: 16px; padding: 22px 26px; background: #2E1B29; display: flex; flex-direction: column; justify-content: space-between">
+      <span style="display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; color: #E4D6DE"><span style="width: 10px; height: 10px; border-radius: 50%; background: #8EBCE0"></span>Em atendimento</span>
+      <span style="font-size: 76px; font-weight: 700; letter-spacing: -.04em; line-height: 1; color: #8EBCE0">37</span>
+      <span style="font-size: 16px; color: #C2AEBA">WhatsApp <b style="color: #FFFFFF">29</b> · E-mail <b style="color: #FFFFFF">8</b></span>
+    </button>
+
+    <button style="all: unset; box-sizing: border-box; cursor: pointer; border-radius: 16px; padding: 22px 26px; background: #2E1B29; display: flex; flex-direction: column; justify-content: space-between">
+      <span style="display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; color: #E4D6DE"><span style="width: 10px; height: 10px; border-radius: 50%; background: #DDA6CB"></span>Aguardando nossa resposta</span>
+      <span style="font-size: 76px; font-weight: 700; letter-spacing: -.04em; line-height: 1; color: #DDA6CB">21</span>
+      <span style="font-size: 16px; color: #C2AEBA">WhatsApp <b style="color: #FFFFFF">16</b> · E-mail <b style="color: #FFFFFF">5</b></span>
+    </button>
+
+    <button style="all: unset; box-sizing: border-box; cursor: pointer; border-radius: 16px; padding: 22px 26px; background: #2E1B29; display: flex; flex-direction: column; justify-content: space-between">
+      <span style="display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; color: #E4D6DE"><span style="width: 10px; height: 10px; border-radius: 50%; background: #BDB2BA"></span>Aguardando o cliente</span>
+      <span style="font-size: 76px; font-weight: 700; letter-spacing: -.04em; line-height: 1; color: #BDB2BA">9</span>
+      <span style="font-size: 16px; color: #C2AEBA">WhatsApp <b style="color: #FFFFFF">7</b> · E-mail <b style="color: #FFFFFF">2</b></span>
+    </button>
+
+    <div style="border-radius: 16px; padding: 22px 26px; background: #2E1B29; display: flex; flex-direction: column; justify-content: space-between; gap: 8px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 15px; color: #C2AEBA">1ª resposta média · 30 dias</span>
+        <span style="display: flex; align-items: baseline; gap: 14px"><b style="font-size: 40px; font-weight: 700; letter-spacing: -.02em; line-height: 1">1h 18</b><span style="font-size: 15px; color: #C2AEBA">hoje <b style="color: #FFFFFF">42 min</b></span></span>
+      </div>
+      <div style="height: 1px; background: rgba(255,235,245,.10)"></div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 15px; color: #C2AEBA">Atendimento médio · 30 dias</span>
+        <span style="display: flex; align-items: baseline; gap: 14px"><b style="font-size: 40px; font-weight: 700; letter-spacing: -.02em; line-height: 1">1d 6h</b><span style="font-size: 15px; color: #C2AEBA">encerrados hoje <b style="color: #FFFFFF">5h 40</b></span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Corpo -->
+  <section style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 52fr) minmax(0, 48fr); gap: 24px">
+
+    <div style="display: flex; flex-direction: column; gap: 24px; min-height: 0">
+
+      <div style="border-radius: 16px; padding: 24px 28px; background: #2E1B29; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px">
+          <h2 style="margin: 0; font-size: 22px; font-weight: 650">Por canal de entrada</h2>
+          <span style="font-size: 15px; color: #C2AEBA">Médias calculadas com base nos últimos 30 dias</span>
+        </div>
+        <table class="t">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 27%; text-align: left; font-size: 14px; font-weight: 600; color: #C2AEBA; padding: 0 0 10px; vertical-align: bottom">Canal</th>
+              <th scope="col" style="width: 14%; text-align: right; font-size: 14px; font-weight: 600; color: #C2AEBA; padding: 0 12px 10px; vertical-align: bottom">Chegaram hoje</th>
+              <th scope="col" style="width: 13%; text-align: right; font-size: 14px; font-weight: 600; color: #C2AEBA; padding: 0 12px 10px; vertical-align: bottom">Em aberto</th>
+              <th scope="col" style="width: 16%; text-align: right; font-size: 14px; font-weight: 600; color: #F2BE5C; padding: 0 12px 10px; vertical-align: bottom">Sem 1ª interação</th>
+              <th scope="col" style="width: 15%; text-align: right; font-size: 14px; font-weight: 600; color: #C2AEBA; padding: 0 12px 10px; vertical-align: bottom">1ª resposta média</th>
+              <th scope="col" style="width: 15%; text-align: right; font-size: 14px; font-weight: 600; color: #C2AEBA; padding: 0 0 10px 12px; vertical-align: bottom">Atendimento médio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row" style="text-align: left; padding: 13px 0; font-size: 20px; font-weight: 650"><span style="display: inline-flex; align-items: center; gap: 10px; white-space: nowrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E4D6DE" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path></svg>WhatsApp</span></th>
+              <td style="text-align: right; padding: 13px 12px; font-size: 20px; font-weight: 600">17</td>
+              <td style="text-align: right; padding: 13px 12px; font-size: 20px; font-weight: 600">63</td>
+              <td style="text-align: right; padding: 13px 12px; font-size: 20px; font-weight: 700; color: #F2BE5C">11</td>
+              <td style="text-align: right; padding: 13px 12px; font-size: 20px; font-weight: 600">1h 14</td>
+              <td style="text-align: right; padding: 13px 0 13px 12px; font-size: 20px; font-weight: 600">1d 5h</td>
+            </tr>
+            <tr>
+              <th scope="row" style="text-align: left; padding: 13px 0; font-size: 20px; font-weight: 650"><span style="display: inline-flex; align-items: center; gap: 10px; white-space: nowrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E4D6DE" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>E-mail</span></th>
+              <td style="text-align: right; padding: 13px 12px; font-size: 20px; font-weight: 600">5</td>
+              <td style="text-align: right; padding: 13px 12px; font-size: 20px; font-weight: 600">18</td>
+              <td style="text-align: right; padding: 13px 12px; font-size: 20px; font-weight: 700; color: #F2BE5C">3</td>
+              <td style="text-align: right; padding: 13px 12px; font-size: 20px; font-weight: 600">1h 29</td>
+              <td style="text-align: right; padding: 13px 0 13px 12px; font-size: 20px; font-weight: 600">1d 8h</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="flex: 1; min-height: 0; border-radius: 16px; padding: 24px 28px; background: #2E1B29; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px">
+          <h2 style="margin: 0; font-size: 22px; font-weight: 650">Do que tratam os chamados abertos</h2>
+          <span style="font-size: 15px; color: #C2AEBA">81 chamados abertos</span>
+        </div>
+        <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; gap: 10px">
+            <span style="display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 99px; background: rgba(255,255,255,.06); font-size: 15px; color: #E4D6DE"><span style="width: 10px; height: 10px; border-radius: 50%; background: #DDA6CB"></span>Jurídico <b style="color: #FFFFFF">44</b><span style="color: #C2AEBA">54%</span></span>
+            <span style="display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 99px; background: rgba(255,255,255,.06); font-size: 15px; color: #E4D6DE"><span style="width: 10px; height: 10px; border-radius: 50%; background: #8EBCE0"></span>Administrativo <b style="color: #FFFFFF">20</b><span style="color: #C2AEBA">25%</span></span>
+            <span style="display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 99px; background: rgba(255,255,255,.06); font-size: 15px; color: #E4D6DE"><span style="width: 10px; height: 10px; border-radius: 50%; background: #6E5867"></span>Outros <b style="color: #FFFFFF">17</b><span style="color: #C2AEBA">21%</span></span>
+          </div>
+          <svg viewBox="0 0 880 294" width="100%" height="294" role="img" aria-label="Gráfico de pizza dos assuntos dos 81 chamados abertos: Análise de contrato 14, Parecer jurídico 12, Consulta de andamento 11, Orientação sobre assembleia 10, Envio de documento 9, Notificação extrajudicial 8, Outros assuntos 17" style="display: block; flex: none; font-family: inherit">
+            <path d="M440 147L440.0 29.0A118 118 0 0 1 544.4 92.0Z" fill="#DDA6CB" stroke="#2E1B29" stroke-width="3" stroke-linejoin="round"></path>
+            <text x="479.0" y="88.3" text-anchor="middle" font-size="18" font-weight="700" fill="#21131D">17%</text>
+            <path d="M440 147L544.4 92.0A118 118 0 0 1 546.5 197.9Z" fill="#F2BE5C" stroke="#2E1B29" stroke-width="3" stroke-linejoin="round"></path>
+            <text x="515.5" y="151.5" text-anchor="middle" font-size="18" font-weight="700" fill="#21131D">15%</text>
+            <path d="M440 147L546.5 197.9A118 118 0 0 1 471.6 260.7Z" fill="#8EBCE0" stroke="#2E1B29" stroke-width="3" stroke-linejoin="round"></path>
+            <text x="488.5" y="210.9" text-anchor="middle" font-size="18" font-weight="700" fill="#21131D">14%</text>
+            <path d="M440 147L471.6 260.7A118 118 0 0 1 383.0 250.3Z" fill="#B79BE8" stroke="#2E1B29" stroke-width="3" stroke-linejoin="round"></path>
+            <text x="431.2" y="228.0" text-anchor="middle" font-size="18" font-weight="700" fill="#21131D">12%</text>
+            <path d="M440 147L383.0 250.3A118 118 0 0 1 329.9 189.5Z" fill="#7FCDB4" stroke="#2E1B29" stroke-width="3" stroke-linejoin="round"></path>
+            <text x="383.1" y="202.7" text-anchor="middle" font-size="18" font-weight="700" fill="#21131D">11%</text>
+            <path d="M440 147L329.9 189.5A118 118 0 0 1 325.7 117.6Z" fill="#E4D6DE" stroke="#2E1B29" stroke-width="3" stroke-linejoin="round"></path>
+            <text x="364.6" y="157.4" text-anchor="middle" font-size="18" font-weight="700" fill="#21131D">10%</text>
+            <path d="M440 147L325.7 117.6A118 118 0 0 1 440.0 29.0Z" fill="#6E5867" stroke="#2E1B29" stroke-width="3" stroke-linejoin="round"></path>
+            <text x="393.7" y="93.3" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">21%</text>
+            <polyline points="503.0,42.5 513.4,25.4 628.0,25.4" fill="none" stroke="#DDA6CB" stroke-width="1.5"></polyline>
+            <circle cx="628.0" cy="25.4" r="3" fill="#DDA6CB"></circle>
+            <text x="638.0" y="22.4" text-anchor="start" font-size="16" font-weight="600" fill="#FFFFFF">Análise de contrato</text>
+            <text x="638.0" y="41.4" text-anchor="start" font-size="14" fill="#C2AEBA">14 chamados · Jurídico</text>
+            <polyline points="562.0,144.6 582.0,144.2 628.0,144.2" fill="none" stroke="#F2BE5C" stroke-width="1.5"></polyline>
+            <circle cx="628.0" cy="144.2" r="3" fill="#F2BE5C"></circle>
+            <text x="638.0" y="141.2" text-anchor="start" font-size="16" font-weight="600" fill="#FFFFFF">Parecer jurídico</text>
+            <text x="638.0" y="160.2" text-anchor="start" font-size="14" fill="#C2AEBA">12 chamados · Jurídico</text>
+            <polyline points="518.4,240.5 531.3,255.8 628.0,255.8" fill="none" stroke="#8EBCE0" stroke-width="1.5"></polyline>
+            <circle cx="628.0" cy="255.8" r="3" fill="#8EBCE0"></circle>
+            <text x="638.0" y="252.8" text-anchor="start" font-size="16" font-weight="600" fill="#FFFFFF">Consulta de andamento</text>
+            <text x="638.0" y="271.8" text-anchor="start" font-size="14" fill="#C2AEBA">11 chamados · Administrativo</text>
+            <polyline points="365.3,50.6 353.0,34.8 252.0,34.8" fill="none" stroke="#6E5867" stroke-width="1.5"></polyline>
+            <circle cx="252.0" cy="34.8" r="3" fill="#6E5867"></circle>
+            <text x="242.0" y="31.8" text-anchor="end" font-size="16" font-weight="600" fill="#FFFFFF">Outros assuntos</text>
+            <text x="242.0" y="50.8" text-anchor="end" font-size="14" fill="#C2AEBA">17 chamados · Diversos</text>
+            <polyline points="318.2,154.1 298.2,155.3 252.0,155.3" fill="none" stroke="#E4D6DE" stroke-width="1.5"></polyline>
+            <circle cx="252.0" cy="155.3" r="3" fill="#E4D6DE"></circle>
+            <text x="242.0" y="152.3" text-anchor="end" font-size="16" font-weight="600" fill="#FFFFFF">Notificação extrajudicial</text>
+            <text x="242.0" y="171.3" text-anchor="end" font-size="14" fill="#C2AEBA">8 chamados · Jurídico</text>
+            <polyline points="348.1,227.2 333.0,240.4 252.0,222.0" fill="none" stroke="#7FCDB4" stroke-width="1.5"></polyline>
+            <circle cx="252.0" cy="222.0" r="3" fill="#7FCDB4"></circle>
+            <text x="242.0" y="219.0" text-anchor="end" font-size="16" font-weight="600" fill="#FFFFFF">Envio de documento</text>
+            <text x="242.0" y="238.0" text-anchor="end" font-size="14" fill="#C2AEBA">9 chamados · Administrativo</text>
+            <polyline points="425.8,268.2 423.5,288.0 252.0,268.0" fill="none" stroke="#B79BE8" stroke-width="1.5"></polyline>
+            <circle cx="252.0" cy="268.0" r="3" fill="#B79BE8"></circle>
+            <text x="242.0" y="265.0" text-anchor="end" font-size="16" font-weight="600" fill="#FFFFFF">Orientação sobre assembleia</text>
+            <text x="242.0" y="284.0" text-anchor="end" font-size="14" fill="#C2AEBA">10 chamados · Jurídico</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lista de chamados -->
+    <div style="min-height: 0; border-radius: 16px; padding: 24px 28px; background: #2E1B29; display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h2 style="margin: 0; font-size: 22px; font-weight: 650">Chamados mais antigos em aberto</h2>
+          <p style="margin: 0; font-size: 15px; color: #C2AEBA">Ordenados pelo tempo de espera</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; white-space: nowrap">
+          <span style="font-size: 15px; color: #C2AEBA; margin-right: 6px">1 a 7 de 81</span>
+          <button aria-label="Página anterior" style="width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid rgba(255,235,245,.18); background: none; color: #C2AEBA; font-size: 20px; cursor: pointer">‹</button>
+          <button aria-label="Pausar alternância" style="width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid rgba(255,235,245,.18); background: none; color: #C2AEBA; font-size: 15px; cursor: pointer">Ⅱ</button>
+          <button aria-label="Próxima página" style="width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid rgba(255,235,245,.18); background: none; color: #C2AEBA; font-size: 20px; cursor: pointer">›</button>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; color: #C2AEBA">
+          <span style="font-weight: 600; color: #E4D6DE">Idade da fila</span>
+          <span style="display: flex; gap: 18px">
+            <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #8EBCE0"></span>até 4 h <b style="color: #FFFFFF">23</b></span>
+            <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #F2BE5C"></span>4 a 24 h <b style="color: #FFFFFF">31</b></span>
+            <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 50%; background: #FF8E7A"></span>mais de 24 h <b style="color: #FFFFFF">27</b></span>
+          </span>
+        </div>
+        <div style="height: 14px; display: flex; gap: 3px; border-radius: 99px; overflow: hidden">
+          <div style="width: 28.4%; background: #8EBCE0"></div>
+          <div style="width: 38.3%; background: #F2BE5C"></div>
+          <div style="flex: 1; background: #FF8E7A"></div>
+        </div>
+      </div>
+
+      <div style="height: 3px; border-radius: 3px; background: rgba(255,235,245,.10)"><div style="width: 40%; height: 100%; border-radius: 3px; background: #E2BD74"></div></div>
+
+      <div style="flex: 1; min-height: 0; display: flex; flex-direction: column">
+        <div style="flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 20px">
+          <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+            <div style="font-size: 20px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Condomínio Villa Toscana<span style="font-size: 14px; font-weight: 500; color: #C2AEBA; margin-left: 10px">AT-1027</span></div>
+            <div style="display: flex; align-items: center; gap: 14px; font-size: 15px; color: #E4D6DE; white-space: nowrap">
+              <span style="display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px; border-radius: 99px; font-weight: 650; color: #DDA6CB; background: rgba(221,166,203,.16)"><span style="width: 8px; height: 8px; border-radius: 50%; background: #DDA6CB"></span>Aguardando nossa resposta</span>
+              <span>WhatsApp</span><span style="color: #C2AEBA">Revisão de convenção</span>
+            </div>
+          </div>
+          <div style="text-align: right"><b style="display: block; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: #FF8E7A">27d 4h</b><span style="font-size: 13px; color: #C2AEBA">em aberto</span></div>
+        </div>
+        <div style="flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 20px; border-top: 1px solid rgba(255,235,245,.10)">
+          <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+            <div style="font-size: 20px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Condomínio Bosque Imperial<span style="font-size: 14px; font-weight: 500; color: #C2AEBA; margin-left: 10px">AT-1052</span></div>
+            <div style="display: flex; align-items: center; gap: 14px; font-size: 15px; color: #E4D6DE; white-space: nowrap">
+              <span style="display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px; border-radius: 99px; font-weight: 650; color: #8EBCE0; background: rgba(142,188,224,.16)"><span style="width: 8px; height: 8px; border-radius: 50%; background: #8EBCE0"></span>Em atendimento</span>
+              <span>E-mail</span><span style="color: #C2AEBA">Parecer jurídico</span>
+            </div>
+          </div>
+          <div style="text-align: right"><b style="display: block; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: #FF8E7A">26d 19h</b><span style="font-size: 13px; color: #C2AEBA">em aberto</span></div>
+        </div>
+        <div style="flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 20px; border-top: 1px solid rgba(255,235,245,.10)">
+          <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+            <div style="font-size: 20px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Condomínio Residencial Aurora<span style="font-size: 14px; font-weight: 500; color: #C2AEBA; margin-left: 10px">AT-1088</span></div>
+            <div style="display: flex; align-items: center; gap: 14px; font-size: 15px; color: #E4D6DE; white-space: nowrap">
+              <span style="display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px; border-radius: 99px; font-weight: 650; color: #BDB2BA; background: rgba(189,178,186,.16)"><span style="width: 8px; height: 8px; border-radius: 50%; background: #BDB2BA"></span>Aguardando o cliente</span>
+              <span>WhatsApp</span><span style="color: #C2AEBA">Consulta de andamento</span>
+            </div>
+          </div>
+          <div style="text-align: right"><b style="display: block; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: #FF8E7A">25d 2h</b><span style="font-size: 13px; color: #C2AEBA">em aberto</span></div>
+        </div>
+        <div style="flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 20px; border-top: 1px solid rgba(255,235,245,.10)">
+          <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+            <div style="font-size: 20px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Condomínio Jardim Europa<span style="font-size: 14px; font-weight: 500; color: #C2AEBA; margin-left: 10px">AT-1131</span></div>
+            <div style="display: flex; align-items: center; gap: 14px; font-size: 15px; color: #E4D6DE; white-space: nowrap">
+              <span style="display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px; border-radius: 99px; font-weight: 650; color: #8EBCE0; background: rgba(142,188,224,.16)"><span style="width: 8px; height: 8px; border-radius: 50%; background: #8EBCE0"></span>Em atendimento</span>
+              <span>WhatsApp</span><span style="color: #C2AEBA">Análise de contrato</span>
+            </div>
+          </div>
+          <div style="text-align: right"><b style="display: block; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: #FF8E7A">24d 11h</b><span style="font-size: 13px; color: #C2AEBA">em aberto</span></div>
+        </div>
+        <div style="flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 20px; border-top: 1px solid rgba(255,235,245,.10)">
+          <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+            <div style="font-size: 20px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Condomínio Pátio do Lago<span style="font-size: 14px; font-weight: 500; color: #C2AEBA; margin-left: 10px">AT-1164</span></div>
+            <div style="display: flex; align-items: center; gap: 14px; font-size: 15px; color: #E4D6DE; white-space: nowrap">
+              <span style="display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px; border-radius: 99px; font-weight: 650; color: #DDA6CB; background: rgba(221,166,203,.16)"><span style="width: 8px; height: 8px; border-radius: 50%; background: #DDA6CB"></span>Aguardando nossa resposta</span>
+              <span>WhatsApp</span><span style="color: #C2AEBA">Conflito condominial</span>
+            </div>
+          </div>
+          <div style="text-align: right"><b style="display: block; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: #FF8E7A">23d 8h</b><span style="font-size: 13px; color: #C2AEBA">em aberto</span></div>
+        </div>
+        <div style="flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 20px; border-top: 1px solid rgba(255,235,245,.10)">
+          <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+            <div style="font-size: 20px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Condomínio Terras do Sol<span style="font-size: 14px; font-weight: 500; color: #C2AEBA; margin-left: 10px">AT-1203</span></div>
+            <div style="display: flex; align-items: center; gap: 14px; font-size: 15px; color: #E4D6DE; white-space: nowrap">
+              <span style="display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px; border-radius: 99px; font-weight: 650; color: #8EBCE0; background: rgba(142,188,224,.16)"><span style="width: 8px; height: 8px; border-radius: 50%; background: #8EBCE0"></span>Em atendimento</span>
+              <span>E-mail</span><span style="color: #C2AEBA">Notificação extrajudicial</span>
+            </div>
+          </div>
+          <div style="text-align: right"><b style="display: block; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: #FF8E7A">22d 15h</b><span style="font-size: 13px; color: #C2AEBA">em aberto</span></div>
+        </div>
+        <div style="flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 20px; border-top: 1px solid rgba(255,235,245,.10)">
+          <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+            <div style="font-size: 20px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Condomínio Edifício Horizonte<span style="font-size: 14px; font-weight: 500; color: #C2AEBA; margin-left: 10px">AT-1240</span></div>
+            <div style="display: flex; align-items: center; gap: 14px; font-size: 15px; color: #E4D6DE; white-space: nowrap">
+              <span style="display: inline-flex; align-items: center; gap: 7px; padding: 3px 11px; border-radius: 99px; font-weight: 650; color: #BDB2BA; background: rgba(189,178,186,.16)"><span style="width: 8px; height: 8px; border-radius: 50%; background: #BDB2BA"></span>Aguardando o cliente</span>
+              <span>E-mail</span><span style="color: #C2AEBA">Envio de documento</span>
+            </div>
+          </div>
+          <div style="text-align: right"><b style="display: block; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1; color: #FF8E7A">21d 6h</b><span style="font-size: 13px; color: #C2AEBA">em aberto</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
-
-<div class="painel categorias">
-  <h2>Por categoria</h2>
-  <div class="lista">
-    <div class="item"><b>104</b>Acesso e senha<div class="faixa" style="width:100.0%"></div></div>
-    <div class="item"><b>88</b>Sistemas<div class="faixa" style="width:84.6%"></div></div>
-    <div class="item"><b>57</b>Impressoras<div class="faixa" style="width:54.8%"></div></div>
-    <div class="item"><b>49</b>Rede<div class="faixa" style="width:47.1%"></div></div>
-    <div class="item"><b>44</b>E-mail<div class="faixa" style="width:42.3%"></div></div>
-  </div>
-</div>
-
-<div class="painel equipes">
-  <h2>Equipes</h2>
-  <div class="tabela"><table>
-    <tr><th>Equipe</th><th class="num">Recebidos</th><th class="num">Resolvidos</th><th class="num">Em aberto</th><th class="num">SLA</th></tr>
-    <tr><td>Norte</td><td class="num">96</td><td class="num">91</td><td class="num">5</td><td class="num">96%</td></tr>
-    <tr><td>Sul</td><td class="num">88</td><td class="num">82</td><td class="num">6</td><td class="num">94%</td></tr>
-    <tr><td>Leste</td><td class="num">82</td><td class="num">77</td><td class="num">5</td><td class="num">95%</td></tr>
-    <tr><td>Oeste</td><td class="num">76</td><td class="num">68</td><td class="num">8</td><td class="num">91%</td></tr>
-  </table></div>
-</div>
-
-<div class="painel chamados">
-  <h2>Últimos chamados</h2>
-  <div class="tabela"><table>
-    <tr><th>Nº</th><th>Assunto</th><th>Equipe</th><th>Status</th></tr>
-    <tr><td>4342</td><td>Servidor sem resposta</td><td>Oeste</td><td><span class="ponto critico"></span>Crítico</td></tr>
-    <tr><td>4341</td><td>Redefinir senha</td><td>Norte</td><td><span class="ponto ok"></span>Resolvido</td></tr>
-    <tr><td>4340</td><td>Impressora offline</td><td>Sul</td><td><span class="ponto andamento"></span>Em andamento</td></tr>
-    <tr><td>4339</td><td>Liberar acesso à VPN</td><td>Leste</td><td><span class="ponto ok"></span>Resolvido</td></tr>
-  </table></div>
-</div>
-<script>
-/* SIMULAÇÃO: dados fictícios. JavaScript ES5, para navegadores antigos de TV.
-   Para dados reais, troque a função passo() por uma consulta à sua API. */
-(function () {
-  var INTERVALO = 5000; // tempo entre mudanças, em milissegundos
-  var HORAS = [18, 31, 42, 47, 29, 26, 44, 49, 38, 18];
-  var CATEGORIAS = [104, 88, 57, 49, 44];
-  var EQUIPES = [['Norte', 96, 91], ['Sul', 88, 82], ['Leste', 82, 77], ['Oeste', 76, 68]];
-  var CHAMADOS = [
-    [4342, 'Servidor sem resposta', 3, 'critico'],
-    [4341, 'Redefinir senha', 0, 'ok'],
-    [4340, 'Impressora offline', 1, 'andamento'],
-    [4339, 'Liberar acesso à VPN', 2, 'ok']
-  ];
-  var ASSUNTOS = [ // assunto, índice da categoria
-    ['Redefinir senha', 0], ['Erro ao abrir sistema', 1], ['Impressora sem papel', 2],
-    ['Wi-Fi instável', 3], ['E-mail não envia', 4], ['Usuário bloqueado', 0], ['Sistema lento', 1]
-  ];
-  var NOMES = { ok: 'Resolvido', andamento: 'Em andamento', critico: 'Crítico' };
-
-  var horas, categorias, equipes, chamados, novo, horaAtual;
-
-  function todos(seletor) { return document.querySelectorAll(seletor); }
-  function dois(n) { return (n < 10 ? '0' : '') + n; }
-  function sorteio(n) { return Math.floor(Math.random() * n); }
-  function copia(x) { return JSON.parse(JSON.stringify(x)); }
-  function maior(lista) { return Math.max.apply(null, lista); }
-
-  function escreve(el, texto, semDestaque) {
-    texto = String(texto);
-    if (el.textContent === texto) { return; }
-    el.textContent = texto;
-    if (semDestaque) { return; }
-    el.classList.add('mudou');
-    setTimeout(function () { el.classList.remove('mudou'); }, 1500);
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
   }
-
-  function reinicia() {
-    horas = copia(HORAS); categorias = copia(CATEGORIAS);
-    equipes = copia(EQUIPES); chamados = copia(CHAMADOS);
-    novo = true; horaAtual = new Date().getHours();
-  }
-
-  function desenha(quieto) {
-    var i, j, c, celulas, recebidos = 0, resolvidos = 0;
-    var linhas = todos('.equipes tr');
-    for (i = 0; i < equipes.length; i++) {
-      c = equipes[i]; recebidos += c[1]; resolvidos += c[2];
-      celulas = linhas[i + 1].children;
-      escreve(celulas[1], c[1], quieto); escreve(celulas[2], c[2], quieto);
-      escreve(celulas[3], c[1] - c[2], quieto);
-    }
-    var valores = todos('.valor');
-    escreve(valores[0], recebidos, quieto); escreve(valores[1], resolvidos, quieto);
-    escreve(valores[2], recebidos - resolvidos, quieto);
-    escreve(todos('.nota')[1], Math.round(resolvidos / recebidos * 100) + '% do total', true);
-
-    var colunas = todos('.coluna'), pico = maior(horas), barra;
-    for (i = 0; i < horas.length; i++) {
-      barra = colunas[i].querySelector('.barra');
-      barra.style.height = (horas[i] / pico * 82) + '%';
-      barra.className = 'barra' + (horas[i] === pico ? ' pico' : '');
-      escreve(barra.querySelector('b'), horas[i], quieto);
-      escreve(colunas[i].querySelector('span'), dois((horaAtual + 15 + i) % 24) + 'h', true);
-    }
-
-    var itens = todos('.item'), topo = maior(categorias);
-    for (i = 0; i < categorias.length; i++) {
-      itens[i].querySelector('.faixa').style.width = (categorias[i] / topo * 100) + '%';
-      escreve(itens[i].querySelector('b'), categorias[i], quieto);
-    }
-
-    linhas = todos('.chamados tr');
-    for (i = 0; i < 4; i++) {
-      c = chamados[i]; celulas = linhas[i + 1].children;
-      var textos = [c[0], c[1], equipes[c[2]][0]];
-      for (j = 0; j < 3; j++) { escreve(celulas[j], textos[j], quieto || i > 0); }
-      celulas[3].innerHTML = '<span class="ponto ' + c[3] + '"></span>' + NOMES[c[3]];
-    }
-  }
-
-  function passo() {
-    var i, a, e;
-    if (new Date().getHours() !== horaAtual || horas[9] >= 48) { // recomeça o ciclo
-      reinicia(); desenha(true); return;
-    }
-    if (novo) {
-      a = ASSUNTOS[sorteio(ASSUNTOS.length)]; e = sorteio(equipes.length);
-      chamados.unshift([chamados[0][0] + 1, a[0], e, 'andamento']);
-      chamados.length = 4;
-      horas[9]++; categorias[a[1]]++; equipes[e][1]++;
-    } else {
-      for (i = 3; i >= 0; i--) {
-        if (chamados[i][3] === 'andamento') {
-          chamados[i][3] = 'ok'; equipes[chamados[i][2]][2]++; break;
-        }
-      }
-    }
-    novo = !novo;
-    desenha(false);
-  }
-
-  function relogio() {
-    var d = new Date();
-    document.getElementById('data').textContent = dois(d.getDate()) + '/' + dois(d.getMonth() + 1) + '/' + d.getFullYear();
-    document.getElementById('hora').textContent = dois(d.getHours()) + ':' + dois(d.getMinutes()) + ':' + dois(d.getSeconds());
-  }
-
-  reinicia(); desenha(true); relogio();
-  setInterval(relogio, 1000);
-  setInterval(passo, INTERVALO);
-})();
+}
 </script>
 </body>
 </html>
